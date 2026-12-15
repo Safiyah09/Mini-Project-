@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import MedflowLoginView from './components/MedflowLoginView';
-import Toast from './components/Toast';
-import DashboardContainer from './components/dashboard/DashboardContainer';
-import ErrorBoundary from './components/ErrorBoundary';
+import MedflowLoginView from '../../engines/E2_Pharmacy_Order_Dispatch/frontend/MedflowLoginView';
+import Toast from '../../shared/common_components/Toast';
+import DashboardContainer from '../../shared/common_components/dashboard/DashboardContainer';
+import ErrorBoundary from '../../shared/common_components/ErrorBoundary';
 import './dashboard.css';
 import './App.css';
 

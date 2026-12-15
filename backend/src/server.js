@@ -1,6 +1,6 @@
 const app = require('./app');
-const env = require('./config/env');
-const { connectAllDatabases, disconnectAllDatabases } = require('./config/database');
+const env = require('../../shared/configuration/env');
+const { connectAllDatabases, disconnectAllDatabases } = require('../../shared/configuration/database');
 
 let server;
 let secondaryServer;

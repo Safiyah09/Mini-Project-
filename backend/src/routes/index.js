@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const ApiResponse = require('../utils/ApiResponse');
+const ApiResponse = require('../../../shared/shared_utilities/ApiResponse');
 
 const warehouseRouter = require('./warehouse');
 const pharmacyRouter = require('./pharmacy');

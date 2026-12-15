@@ -3,10 +3,10 @@ const cors = require('cors');
 const morgan = require('morgan');
 const path = require('path');
 const fs = require('fs');
-const env = require('./config/env');
+const env = require('../../shared/configuration/env');
 const routes = require('./routes');
-const errorMiddleware = require('./middleware/errorMiddleware');
-const ApiError = require('./utils/ApiError');
+const errorMiddleware = require('../../engines/E4_Concurrent_Transaction_Quality/backend/middleware/errorMiddleware');
+const ApiError = require('../../shared/shared_utilities/ApiError');
 
 const app = express();
 

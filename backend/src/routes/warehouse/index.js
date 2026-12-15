@@ -1,29 +1,29 @@
 const express = require('express');
 const router = express.Router();
 
-const authRoutes = require('./authRoutes');
-const roleRoutes = require('./roleRoutes');
-const supplierRoutes = require('./supplierRoutes');
-const medicineRoutes = require('./medicineRoutes');
-const batchRoutes = require('./batchRoutes');
-const storageLocationRoutes = require('./storageLocationRoutes');
-const pharmacyRoutes = require('./pharmacyRoutes');
-const userRoutes = require('./userRoutes');
-const purchaseOrderRoutes = require('./purchaseOrderRoutes');
-const goodsReceiptRoutes = require('./goodsReceiptRoutes');
-const warehouseStockRoutes = require('./warehouseStockRoutes');
-const stockAdjustmentRoutes = require('./stockAdjustmentRoutes');
-const supplyRequestRoutes = require('./supplyRequestRoutes');
-const stockTransferRoutes = require('./stockTransferRoutes');
-const invoiceRoutes = require('./invoiceRoutes');
-const paymentRoutes = require('./paymentRoutes');
-const returnRoutes = require('./returnRoutes');
-const auditLogRoutes = require('./auditLogRoutes');
-const reportRoutes = require('./reportRoutes');
-const serviceRoutes = require('./serviceRoutes');
-const discrepancyRoutes = require('./discrepancyRoutes');
-const alertRoutes = require('./alertRoutes');
-const statsRoutes = require('./statsRoutes');
+const authRoutes = require('../../../../engines/E2_Pharmacy_Order_Dispatch/backend/routes/warehouse/authRoutes');
+const roleRoutes = require('../../../../engines/E2_Pharmacy_Order_Dispatch/backend/routes/warehouse/roleRoutes');
+const supplierRoutes = require('../../../../engines/E1_Warehouse_Inventory_Transaction/backend/routes/warehouse/supplierRoutes');
+const medicineRoutes = require('../../../../engines/E1_Warehouse_Inventory_Transaction/backend/routes/warehouse/medicineRoutes');
+const batchRoutes = require('../../../../engines/E1_Warehouse_Inventory_Transaction/backend/routes/warehouse/batchRoutes');
+const storageLocationRoutes = require('../../../../engines/E1_Warehouse_Inventory_Transaction/backend/routes/warehouse/storageLocationRoutes');
+const pharmacyRoutes = require('../../../../engines/E2_Pharmacy_Order_Dispatch/backend/routes/warehouse/pharmacyRoutes');
+const userRoutes = require('../../../../engines/E2_Pharmacy_Order_Dispatch/backend/routes/warehouse/userRoutes');
+const purchaseOrderRoutes = require('../../../../engines/E1_Warehouse_Inventory_Transaction/backend/routes/warehouse/purchaseOrderRoutes');
+const goodsReceiptRoutes = require('../../../../engines/E1_Warehouse_Inventory_Transaction/backend/routes/warehouse/goodsReceiptRoutes');
+const warehouseStockRoutes = require('../../../../engines/E3_Batch_Inventory_Alert/backend/routes/warehouse/warehouseStockRoutes');
+const stockAdjustmentRoutes = require('../../../../engines/E1_Warehouse_Inventory_Transaction/backend/routes/warehouse/stockAdjustmentRoutes');
+const supplyRequestRoutes = require('../../../../engines/E2_Pharmacy_Order_Dispatch/backend/routes/warehouse/supplyRequestRoutes');
+const stockTransferRoutes = require('../../../../engines/E2_Pharmacy_Order_Dispatch/backend/routes/warehouse/stockTransferRoutes');
+const invoiceRoutes = require('../../../../engines/E1_Warehouse_Inventory_Transaction/backend/routes/warehouse/invoiceRoutes');
+const paymentRoutes = require('../../../../engines/E1_Warehouse_Inventory_Transaction/backend/routes/warehouse/paymentRoutes');
+const returnRoutes = require('../../../../engines/E1_Warehouse_Inventory_Transaction/backend/routes/warehouse/returnRoutes');
+const auditLogRoutes = require('../../../../engines/E4_Concurrent_Transaction_Quality/backend/routes/warehouse/auditLogRoutes');
+const reportRoutes = require('../../../../engines/E1_Warehouse_Inventory_Transaction/backend/routes/warehouse/reportRoutes');
+const serviceRoutes = require('../../../../engines/E2_Pharmacy_Order_Dispatch/backend/routes/warehouse/serviceRoutes');
+const discrepancyRoutes = require('../../../../engines/E2_Pharmacy_Order_Dispatch/backend/routes/warehouse/discrepancyRoutes');
+const alertRoutes = require('../../../../engines/E3_Batch_Inventory_Alert/backend/routes/warehouse/alertRoutes');
+const statsRoutes = require('../../../../shared/common_services/warehouse/statsRoutes');
 
 // Mount routes
 router.use('/auth', authRoutes);
@@ -51,8 +51,8 @@ router.use('/alerts', alertRoutes);
 router.use('/stats', statsRoutes);
 
 // Transaction Ledger & Reconciliation Aliases
-const ledgerService = require('../../services/warehouse/ledgerService');
-const { warehouseContext, authenticateWarehouse } = require('../../middleware/authMiddleware');
+const ledgerService = require('../../../../engines/E1_Warehouse_Inventory_Transaction/backend/services/warehouse/ledgerService');
+const { warehouseContext, authenticateWarehouse } = require('../../../../engines/E2_Pharmacy_Order_Dispatch/backend/middleware/authMiddleware');
 
 router.get('/ledger/reconciliation', warehouseContext, authenticateWarehouse, async (req, res, next) => {
   try {
