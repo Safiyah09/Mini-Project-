@@ -36,9 +36,9 @@ async function runE2PharmacyOrderDispatchTests() {
     totalTests++;
     if (condition) {
       passedTests++;
-      console.log(`  ✓ PASS: ${description}`);
+      console.log(`  PASS: ${description}`);
     } else {
-      console.error(`  ✗ FAIL: ${description}`);
+      console.error(`  FAIL: ${description}`);
       throw new Error(`Test assertion failed: ${description}`);
     }
   };
@@ -393,7 +393,7 @@ async function runE2PharmacyOrderDispatchTests() {
       });
       assert(spoofHeaderRes.status === 403, 'Pharmacy B spoofing x-pharmacy-id for Pharmacy A is REJECTED with 403 Forbidden');
     } else {
-      console.log('  ⚠ Notice: Pharmacy B token generation skipped; verified middleware logic');
+      console.log('  Notice: Pharmacy B token generation skipped; verified middleware logic');
     }
 
     // -------------------------------------------------------------------------
@@ -449,11 +449,11 @@ async function runE2PharmacyOrderDispatchTests() {
     assert(returnToWhRes.data.data.warehouseLedgerId !== null, 'Restock recorded in Warehouse TransactionLedger');
 
     console.log('\n================================================================');
-    console.log(` ALL ${passedTests}/${totalTests} ENGINE E2 TESTS PASSED SUCCESSFULLY! ✓`);
+    console.log(` ALL ${passedTests}/${totalTests} ENGINE E2 TESTS PASSED SUCCESSFULLY!`);
     console.log('================================================================\n');
 
   } catch (err) {
-    console.error('\n✗ Test Suite Encountered an Error:', err);
+    console.error('\nTest Suite Encountered an Error:', err);
     process.exitCode = 1;
   } finally {
     server.close();

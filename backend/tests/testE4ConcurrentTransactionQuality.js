@@ -36,10 +36,10 @@ let totalFailed = 0;
 
 function assert(condition, testName) {
   if (condition) {
-    console.log(`  ✓ PASS: ${testName}`);
+    console.log(`  PASS: ${testName}`);
     totalPassed++;
   } else {
-    console.error(`  ✗ FAIL: ${testName}`);
+    console.error(`  FAIL: ${testName}`);
     totalFailed++;
     throw new Error(`Assertion failed: ${testName}`);
   }
@@ -457,11 +457,11 @@ async function runE4TestSuite() {
     process.env.NODE_ENV = originalEnv;
 
     console.log('\n================================================================');
-    console.log(` ALL ${totalPassed}/${totalPassed + totalFailed} ENGINE E4 TESTS PASSED SUCCESSFULLY! ✓`);
+    console.log(` ALL ${totalPassed}/${totalPassed + totalFailed} ENGINE E4 TESTS PASSED SUCCESSFULLY!`);
     console.log('================================================================\n');
 
   } catch (err) {
-    console.error('\n✗ Test Suite Encountered an Error:', err);
+    console.error('\nTest Suite Encountered an Error:', err);
     process.exitCode = 1;
   } finally {
     if (server) {

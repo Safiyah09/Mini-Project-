@@ -24,8 +24,8 @@ async function startServer() {
 
     server.on('error', (err) => {
       if (err.code === 'EADDRINUSE') {
-        console.error(`\n❌ ERROR: Port ${env.PORT} is already in use by another running process.`);
-        console.error(`💡 Free up port ${env.PORT} in PowerShell using:`);
+        console.error(`\nERROR: Port ${env.PORT} is already in use by another running process.`);
+        console.error(`Free up port ${env.PORT} in PowerShell using:`);
         console.error(`   Stop-Process -Id (Get-NetTCPConnection -LocalPort ${env.PORT}).OwningProcess -Force\n`);
       } else {
         console.error('Server error:', err.message);

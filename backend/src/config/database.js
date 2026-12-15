@@ -28,11 +28,11 @@ async function connectAllDatabases() {
 async function testConnections() {
   try {
     const { warehouseConn, defaultPharmacyConn } = await connectAllDatabases();
-    console.log('✓ All MongoDB Atlas multi-database connections verified successfully!');
+    console.log('All MongoDB Atlas multi-database connections verified successfully!');
     await disconnectAllDatabases();
     process.exit(0);
   } catch (err) {
-    console.error('✗ MongoDB Atlas connection test failed:', err.message);
+    console.error('MongoDB Atlas connection test failed:', err.message);
     process.exit(1);
   }
 }

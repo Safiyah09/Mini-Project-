@@ -36,9 +36,9 @@ async function runE1WarehouseLedgerTests() {
     totalTests++;
     if (condition) {
       passedTests++;
-      console.log(`  ✓ PASS: ${description}`);
+      console.log(`  PASS: ${description}`);
     } else {
-      console.error(`  ✗ FAIL: ${description}`);
+      console.error(`  FAIL: ${description}`);
       throw new Error(`Test assertion failed: ${description}`);
     }
   };
@@ -452,11 +452,11 @@ async function runE1WarehouseLedgerTests() {
     assert(whLedgerCount > 0, 'Warehouse transaction ledger populated in "warehouse" DB');
 
     console.log('\n================================================================');
-    console.log(` ALL ${passedTests}/${totalTests} ENGINE E1 TESTS PASSED SUCCESSFULLY! ✓`);
+    console.log(` ALL ${passedTests}/${totalTests} ENGINE E1 TESTS PASSED SUCCESSFULLY!`);
     console.log('================================================================\n');
 
   } catch (err) {
-    console.error('\n✗ Test Suite Encountered an Error:', err);
+    console.error('\nTest Suite Encountered an Error:', err);
     process.exitCode = 1;
   } finally {
     server.close();

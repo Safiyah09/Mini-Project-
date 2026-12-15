@@ -65,7 +65,7 @@ async function runCommunicationTests() {
       body: { username: 'pharmadmin', password: 'Password@123' }
     });
     const phToken = phLogin.data.data.token;
-    console.log('✓ Tokens acquired.');
+    console.log('Tokens acquired.');
 
     const suffix = Date.now().toString().slice(-4);
 
@@ -96,7 +96,7 @@ async function runCommunicationTests() {
     if (transmitRes.status !== 200) {
       throw new Error('Supply request transmission failed');
     }
-    console.log('✓ Supply request successfully bridged to Central Warehouse.');
+    console.log('Supply request successfully bridged to Central Warehouse.');
 
     // 4. Warehouse processes request and allocates stock transfer
     console.log('\n[4/8] Warehouse receives request and creates Stock Transfer...');
@@ -135,7 +135,7 @@ async function runCommunicationTests() {
     });
     console.log('Notification Status:', notifyRes.status);
     console.log('Broadcast Alert Message:', notifyRes.data.data.message);
-    console.log('✓ Pharmacy alerted of shipment in transit.');
+    console.log('Pharmacy alerted of shipment in transit.');
 
     // 6. Pharmacy verifies Alert and queries Warehouse Transfer Manifest
     console.log('\n[6/8] Pharmacy checks Alerts and looks up Transfer Manifest...');
@@ -147,7 +147,7 @@ async function runCommunicationTests() {
     if (!dispatchAlert) {
       throw new Error('STOCK_IN_TRANSIT alert was not received in pharmacy!');
     }
-    console.log('✓ Pharmacy received alert:', dispatchAlert.message);
+    console.log('Pharmacy received alert:', dispatchAlert.message);
 
     const manifestRes = await request(`/api/pharmacy/receipts/warehouse-transfer/TRF-COMM-${suffix}`, {
       headers: { Authorization: `Bearer ${phToken}` }
@@ -183,7 +183,7 @@ async function runCommunicationTests() {
     if (recRes.status !== 201) {
       throw new Error(`Receipt failed: ${JSON.stringify(recRes.data)}`);
     }
-    console.log('✓ Pharmacy inventory credited.');
+    console.log('Pharmacy inventory credited.');
 
     // 8. Warehouse Invoice Payment & Audit Log
     console.log('\n[8/8] Warehouse records Invoice Settlement & verifies Audit Log...');
@@ -213,14 +213,14 @@ async function runCommunicationTests() {
     });
     console.log('Audit Logs Count:', auditRes.data.data.logs.length);
     console.log('Latest Log Action:', auditRes.data.data.logs[0].action, 'on Table:', auditRes.data.data.logs[0].table_name);
-    console.log('✓ Audit logging verified.');
+    console.log('Audit logging verified.');
 
     console.log('\n================================================================');
-    console.log(' ALL 8/8 COMMUNICATION BRIDGE PHASES PASSED SUCCESSFULLY! ✓');
+    console.log(' ALL 8/8 COMMUNICATION BRIDGE PHASES PASSED SUCCESSFULLY!');
     console.log('================================================================\n');
 
   } catch (err) {
-    console.error('✗ Communication test failed:', err);
+    console.error('Communication test failed:', err);
     process.exitCode = 1;
   } finally {
     if (server) server.close();

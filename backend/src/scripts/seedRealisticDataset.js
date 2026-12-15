@@ -1167,7 +1167,7 @@ async function seedRealisticDataset() {
     }
 
     console.log('\n================================================================');
-    console.log(' REALISTIC DATASET SEEDING SUCCESSFULLY COMPLETED! ✓');
+    console.log(' REALISTIC DATASET SEEDING SUCCESSFULLY COMPLETED!');
     console.log('================================================================');
     console.log(' Central Warehouse Accounts:');
     console.log('   - Warehouse Admin: username="admin", password="Password@123"');
@@ -1181,7 +1181,7 @@ async function seedRealisticDataset() {
     console.log('================================================================\n');
 
   } catch (err) {
-    console.error('✗ Seeding failed with error:', err);
+    console.error('Seeding failed with error:', err);
     process.exitCode = 1;
   } finally {
     await disconnectAllDatabases();

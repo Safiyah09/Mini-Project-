@@ -49,7 +49,7 @@ export default class ErrorBoundary extends React.Component {
             border: '1px solid #334155',
             textAlign: 'center'
           }}>
-            <div style={{ fontSize: '3rem', marginBottom: '16px' }}>⚠️</div>
+            <div style={{ fontSize: '3rem', marginBottom: '16px' }}></div>
             <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '8px', color: '#f8fafc' }}>
               Dashboard Encountered an Issue
             </h2>

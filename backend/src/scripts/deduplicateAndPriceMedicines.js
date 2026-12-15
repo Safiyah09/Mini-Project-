@@ -104,7 +104,7 @@ async function deduplicateAndPrice() {
       doc.unit_price = data.unit_price;
       doc.isActive = true;
       await doc.save();
-      console.log(`  ✓ Updated canonical warehouse medicine: ${data.name} (${medId}) to ₹${data.unit_price}`);
+      console.log(`  Updated canonical warehouse medicine: ${data.name} (${medId}) to ₹${data.unit_price}`);
     }
     canonicalWhMap[medId] = doc;
   }
@@ -177,7 +177,7 @@ async function deduplicateAndPrice() {
       doc.reorder_level = data.reorder_level;
       doc.isActive = true;
       await doc.save();
-      console.log(`  ✓ Updated canonical pharmacy medicine: ${data.name} (${medId}) to ₹${data.unit_price}`);
+      console.log(`  Updated canonical pharmacy medicine: ${data.name} (${medId}) to ₹${data.unit_price}`);
     }
     canonicalPhMap[medId] = doc;
   }
@@ -232,7 +232,7 @@ async function deduplicateAndPrice() {
       }
       // Ensure no 0 or 1 price
       await tPh.Medicine.updateMany({ $or: [{ unit_price: { $lt: 2 } }, { unit_price: null }] }, { $set: { unit_price: 32.50 } });
-      console.log(`  ✓ Updated tenant prices for ${tenantId}`);
+      console.log(`  Updated tenant prices for ${tenantId}`);
     } catch (e) {
       console.warn(`  ! Note for ${tenantId}: ${e.message}`);
     }
@@ -254,7 +254,7 @@ async function deduplicateAndPrice() {
     console.log(`  • [${m.medicine_id}] ${m.name} (${m.dosage}, ${m.formulation}) - Manufacturer: ${m.manufacturer} -> ₹${m.unit_price}`);
   });
 
-  console.log('\n✓ DATABASE MIGRATION COMPLETED SUCCESSFULLY!');
+  console.log('\nDATABASE MIGRATION COMPLETED SUCCESSFULLY!');
   process.exit(0);
 }
 

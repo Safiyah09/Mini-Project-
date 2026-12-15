@@ -36,10 +36,10 @@ let totalFailed = 0;
 
 function assert(condition, testName) {
   if (condition) {
-    console.log(`  ✓ PASS: ${testName}`);
+    console.log(`  PASS: ${testName}`);
     totalPassed++;
   } else {
-    console.error(`  ✗ FAIL: ${testName}`);
+    console.error(`  FAIL: ${testName}`);
     totalFailed++;
     throw new Error(`Assertion failed: ${testName}`);
   }
@@ -452,7 +452,7 @@ async function runE3TestSuite() {
     assert(ledgerRows.some(r => r.batch_id.toString() === pBatchB1._id.toString() && r.quantity_delta === -10), 'Ledger records -10 delta for Batch B1');
 
     console.log('\n================================================================');
-    console.log(` ALL ${totalPassed}/${totalPassed + totalFailed} ENGINE E3 TESTS PASSED SUCCESSFULLY! ✓`);
+    console.log(` ALL ${totalPassed}/${totalPassed + totalFailed} ENGINE E3 TESTS PASSED SUCCESSFULLY!`);
     console.log('================================================================\n');
 
   } catch (err) {

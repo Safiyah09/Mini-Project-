@@ -27,7 +27,7 @@ async function createAllIndexes() {
       });
     }
     console.table(warehouseSummary);
-    console.log(`✓ All 22 Warehouse collections and indexes successfully initialized on "${warehouseConn.name}".`);
+    console.log(`All 22 Warehouse collections and indexes successfully initialized on "${warehouseConn.name}".`);
 
     // 2. Pharmacy Database Initialization
     console.log('\n[2/2] Connecting to Default Pharmacy Database...');
@@ -46,7 +46,7 @@ async function createAllIndexes() {
       });
     }
     console.table(pharmacySummary);
-    console.log(`✓ All 16 Pharmacy collections and indexes successfully initialized on "${pharmacyConn.name}".`);
+    console.log(`All 16 Pharmacy collections and indexes successfully initialized on "${pharmacyConn.name}".`);
 
     console.log('\n================================================================');
     console.log(' SUMMARY:');
@@ -56,7 +56,7 @@ async function createAllIndexes() {
     console.log('================================================================\n');
 
   } catch (err) {
-    console.error('✗ Index initialization failed:', err);
+    console.error('Index initialization failed:', err);
     process.exitCode = 1;
   } finally {
     await disconnectAllDatabases();

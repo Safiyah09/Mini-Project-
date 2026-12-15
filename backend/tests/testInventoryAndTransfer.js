@@ -42,7 +42,7 @@ async function testInventoryAndTransfer() {
       body: { username: 'pharmadmin', password: 'Password@123' }
     });
     const phToken = phLogin.data.data.token;
-    console.log('✓ Tokens acquired for both systems.');
+    console.log('Tokens acquired for both systems.');
 
     const suffix = Date.now().toString().slice(-4);
     const testBatch2027 = `BAT-PCM-2027-${suffix}`;
@@ -127,7 +127,7 @@ async function testInventoryAndTransfer() {
     if (d1 > d2) {
       throw new Error('FEFO failure: Earlier expiry batch was not prioritized first!');
     }
-    console.log('✓ FEFO Priority Verified: Batch with earlier expiry is ordered first!');
+    console.log('FEFO Priority Verified: Batch with earlier expiry is ordered first!');
 
     // -------------------------------------------------------------------------
     // 5. Pharmacy Submits Supply Request for 1500 units
@@ -180,7 +180,7 @@ async function testInventoryAndTransfer() {
     console.log('Transfer Status:', transferRes.status, '| Transfer ID:', transferRes.data.data.stockTransfer.transfer_id);
     const allocatedItem = transferRes.data.data.transferItems[0];
     console.log('Allocated Item Qty:', allocatedItem.quantity_allocated);
-    console.log('✓ Stock successfully allocated and reserved via FEFO.');
+    console.log('Stock successfully allocated and reserved via FEFO.');
 
     // -------------------------------------------------------------------------
     // 7. Warehouse Dispatches Transfer (Deducts stock & generates Invoice)
@@ -193,7 +193,7 @@ async function testInventoryAndTransfer() {
     console.log('Dispatch Status:', dispatchRes.status);
     console.log('Invoice Generated:', dispatchRes.data.data.invoice.invoice_id);
     console.log('Invoice Total:', dispatchRes.data.data.invoice.total_amount);
-    console.log('✓ Warehouse stock deducted and invoice created.');
+    console.log('Warehouse stock deducted and invoice created.');
 
     // -------------------------------------------------------------------------
     // 8. Pharmacy Confirms Stock Receipt
@@ -222,7 +222,7 @@ async function testInventoryAndTransfer() {
       console.error('Receipt Error details:', JSON.stringify(receiptRes.data, null, 2));
     }
     console.log('Updated Pharmacy Stock Qty:', receiptRes.data.data.pharmacyStocks[0].quantity_on_hand);
-    console.log('✓ Pharmacy stock confirmed & updated.');
+    console.log('Pharmacy stock confirmed & updated.');
 
     // Test Duplicate Receipt Prevention
     const dupRes = await request('/api/pharmacy/receipts', {
@@ -235,7 +235,7 @@ async function testInventoryAndTransfer() {
     });
     console.log('Duplicate Receipt Attempt Status (Expected 409):', dupRes.status);
     if (dupRes.status !== 409) throw new Error('Duplicate receipt was not prevented!');
-    console.log('✓ Duplicate receipt prevented.');
+    console.log('Duplicate receipt prevented.');
 
     // -------------------------------------------------------------------------
     // 9. Pharmacy Point of Sale (POS) Checkout & Negative Inventory Prevention
@@ -262,7 +262,7 @@ async function testInventoryAndTransfer() {
     console.log('Sale Status:', saleRes.status, '| Invoice:', saleRes.data.data.sale.sale_id);
     console.log('Total Amount:', saleRes.data.data.sale.total_amount);
     console.log('Payment Method:', saleRes.data.data.payment.method);
-    console.log('✓ Sale completed and stock deducted from pharmacy.');
+    console.log('Sale completed and stock deducted from pharmacy.');
 
     // Test Negative Inventory Prevention (Attempting to buy 500,000 units)
     const excessSaleRes = await request('/api/pharmacy/sales', {
@@ -276,7 +276,7 @@ async function testInventoryAndTransfer() {
     });
     console.log('Excessive Sale Attempt Status (Expected 400):', excessSaleRes.status);
     if (excessSaleRes.status !== 400) throw new Error('Negative inventory was not prevented!');
-    console.log('✓ Negative inventory strictly prevented.');
+    console.log('Negative inventory strictly prevented.');
 
     // -------------------------------------------------------------------------
     // 10. Sales Return & Restocking
@@ -294,14 +294,14 @@ async function testInventoryAndTransfer() {
     });
     console.log('Return Status:', returnRes.status);
     console.log('Restocked Quantity:', returnRes.data.data.restockedQuantity);
-    console.log('✓ Customer return processed and inventory restocked.');
+    console.log('Customer return processed and inventory restocked.');
 
     console.log('\n================================================================');
-    console.log(' ALL 10/10 INVENTORY & TRANSFER PHASES PASSED SUCCESSFULLY! ✓');
+    console.log(' ALL 10/10 INVENTORY & TRANSFER PHASES PASSED SUCCESSFULLY!');
     console.log('================================================================\n');
 
   } catch (err) {
-    console.error('✗ Test failed:', err);
+    console.error('Test failed:', err);
     process.exitCode = 1;
   } finally {
     server.close();

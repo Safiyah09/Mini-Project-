@@ -876,14 +876,14 @@ const handleAddStaff = async (e) => {
       {activeSection === 'medicines' && (
         <SectionWorkspaceLayout
           title="Medicine Management"
-          heroIcon="💊"
+          heroIcon=""
           onAddNew={() => setModalType('ADD_MEDICINE')}
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Total Formularies', value: medicines.length || stats?.totalMedicines || 0, icon: '💊', tone: 'blue', change: '+12 this month' },
-            { label: 'Active Categories', value: new Set(medicines.map(m => m.category)).size || 4, icon: '🏷️', tone: 'purple', change: 'Standard taxonomy' },
-            { label: 'Low Stock Formulations', value: stats?.lowStockMedicines || 0, icon: '⚠️', tone: 'red', change: 'Below safety reorder' },
-            { label: 'Formulary Status', value: '100% Active', icon: '✅', tone: 'green', change: 'Verified GMP compliant' }
+            { label: 'Total Formularies', value: medicines.length || stats?.totalMedicines || 0, icon: '', tone: 'blue', change: '+12 this month' },
+            { label: 'Active Categories', value: new Set(medicines.map(m => m.category)).size || 4, icon: '', tone: 'purple', change: 'Standard taxonomy' },
+            { label: 'Low Stock Formulations', value: stats?.lowStockMedicines || 0, icon: '', tone: 'red', change: 'Below safety reorder' },
+            { label: 'Formulary Status', value: '100% Active', icon: '', tone: 'green', change: 'Verified GMP compliant' }
           ]}
         >
           <DataTable
@@ -901,10 +901,10 @@ const handleAddStaff = async (e) => {
               render: (r) => (
                 <div className="table-actions" style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                   <button className="action-icon-btn primary" onClick={() => handleOpenEditMedicine(r)} title="Update Medicine">
-                    ✏️ Update
+                    Update
                   </button>
                   <button className="action-icon-btn danger" onClick={() => handleDeleteMedicine(r)} title="Delete Medicine">
-                    🗑️ Delete
+                    Delete
                   </button>
                   <button className="action-icon-btn" onClick={() => { setSelectedItem(r); setModalType('VIEW_DETAILS'); }} title="View Details">
                     Details
@@ -934,14 +934,14 @@ const handleAddStaff = async (e) => {
       {activeSection === 'batches' && (
         <SectionWorkspaceLayout
           title="Batch Management"
-          heroIcon="🏷️"
+          heroIcon=""
           onAddNew={() => setModalType('ADD_BATCH')}
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Total Registered Batches', value: batches.length, icon: '🏷️', tone: 'blue', change: 'FEFO Monitored' },
-            { label: 'Expiring ≤ 90 Days', value: stats?.nearExpiryBatches || batches.filter(b => new Date(b.expiry_date) < new Date(Date.now() + 90 * 86400000)).length, icon: '⏳', tone: 'amber', change: 'Prioritized for dispatch' },
-            { label: 'Expired Lots', value: batches.filter(b => new Date(b.expiry_date) < new Date()).length, icon: '🚫', tone: 'red', change: 'Quarantined for disposal' },
-            { label: 'Active Batches', value: batches.filter(b => b.isActive !== false).length, icon: '✅', tone: 'green', change: 'Available for allocation' }
+            { label: 'Total Registered Batches', value: batches.length, icon: '', tone: 'blue', change: 'FEFO Monitored' },
+            { label: 'Expiring ≤ 90 Days', value: stats?.nearExpiryBatches || batches.filter(b => new Date(b.expiry_date) < new Date(Date.now() + 90 * 86400000)).length, icon: '', tone: 'amber', change: 'Prioritized for dispatch' },
+            { label: 'Expired Lots', value: batches.filter(b => new Date(b.expiry_date) < new Date()).length, icon: '', tone: 'red', change: 'Quarantined for disposal' },
+            { label: 'Active Batches', value: batches.filter(b => b.isActive !== false).length, icon: '', tone: 'green', change: 'Available for allocation' }
           ]}
         >
           <DataTable
@@ -962,10 +962,10 @@ const handleAddStaff = async (e) => {
               render: (r) => (
                 <div className="table-actions" style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                   <button className="action-icon-btn primary" onClick={() => handleOpenEditBatch(r)} title="Update Batch">
-                    ✏️ Update
+                    Update
                   </button>
                   <button className="action-icon-btn danger" onClick={() => handleDeleteBatch(r)} title="Delete Batch">
-                    🗑️ Delete
+                    Delete
                   </button>
                   <button className="action-icon-btn" onClick={() => { setSelectedItem(r); setModalType('VIEW_DETAILS'); }} title="View Details">
                     Details
@@ -991,13 +991,13 @@ const handleAddStaff = async (e) => {
       {activeSection === 'inventory' && (
         <SectionWorkspaceLayout
           title="Warehouse Inventory"
-          heroIcon="📦"
+          heroIcon=""
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Total Units On Hand', value: stocks.reduce((acc, s) => acc + (s.quantity_on_hand || 0), 0).toLocaleString(), icon: '📦', tone: 'blue', change: '+5.4% vs last week' },
-            { label: 'Reserved Units', value: stocks.reduce((acc, s) => acc + (s.quantity_reserved || 0), 0).toLocaleString(), icon: '🔒', tone: 'purple', change: 'Allocated to orders' },
-            { label: 'Low Stock SKUs', value: stocks.filter(s => s.stock_status === 'LOW_STOCK').length, icon: '⚠️', tone: 'red', change: 'Immediate restock required' },
-            { label: 'Storage Utilization', value: '84.2%', icon: '🏢', tone: 'green', change: 'Within optimal capacity' }
+            { label: 'Total Units On Hand', value: stocks.reduce((acc, s) => acc + (s.quantity_on_hand || 0), 0).toLocaleString(), icon: '', tone: 'blue', change: '+5.4% vs last week' },
+            { label: 'Reserved Units', value: stocks.reduce((acc, s) => acc + (s.quantity_reserved || 0), 0).toLocaleString(), icon: '', tone: 'purple', change: 'Allocated to orders' },
+            { label: 'Low Stock SKUs', value: stocks.filter(s => s.stock_status === 'LOW_STOCK').length, icon: '', tone: 'red', change: 'Immediate restock required' },
+            { label: 'Storage Utilization', value: '84.2%', icon: '', tone: 'green', change: 'Within optimal capacity' }
           ]}
         >
           <DataTable
@@ -1020,14 +1020,14 @@ const handleAddStaff = async (e) => {
                     onClick={() => { setSelectedItem(r); showToast('Stock unit ' + (r.stock_id || '') + ' ready for audit update', 'info'); }}
                     title="Audit / Update Stock"
                   >
-                    ✏️ Update
+                    Update
                   </button>
                   <button
                     className="action-icon-btn danger"
                     onClick={() => showToast('Stock item ' + (r.stock_id || '') + ' cannot be deleted while batches exist', 'warning')}
                     title="Delete Stock"
                   >
-                    🗑️ Delete
+                    Delete
                   </button>
                   <button className="action-icon-btn" onClick={() => { setSelectedItem(r); setModalType('VIEW_DETAILS'); }} title="View Details">
                     Details
@@ -1053,14 +1053,14 @@ const handleAddStaff = async (e) => {
       {activeSection === 'locations' && (
         <SectionWorkspaceLayout
           title="Storage Locations"
-          heroIcon="🏢"
+          heroIcon=""
           onAddNew={() => setModalType('ADD_LOCATION')}
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Total Storage Locations', value: locations.length, icon: '🏢', tone: 'blue', change: 'Across all warehouse aisles' },
-            { label: 'Cold Chain (2-8°C)', value: locations.filter(l => l.cold_storage).length, icon: '❄️', tone: 'purple', change: 'Temperature regulated' },
-            { label: 'Ambient Racks', value: locations.filter(l => !l.cold_storage).length, icon: '📦', tone: 'green', change: 'Standard warehouse bins' },
-            { label: 'Capacity Health', value: 'Optimal', icon: '✅', tone: 'green', change: 'Zero zone congestion' }
+            { label: 'Total Storage Locations', value: locations.length, icon: '', tone: 'blue', change: 'Across all warehouse aisles' },
+            { label: 'Cold Chain (2-8°C)', value: locations.filter(l => l.cold_storage).length, icon: '', tone: 'purple', change: 'Temperature regulated' },
+            { label: 'Ambient Racks', value: locations.filter(l => !l.cold_storage).length, icon: '', tone: 'green', change: 'Standard warehouse bins' },
+            { label: 'Capacity Health', value: 'Optimal', icon: '', tone: 'green', change: 'Zero zone congestion' }
           ]}
         >
           <DataTable
@@ -1076,10 +1076,10 @@ const handleAddStaff = async (e) => {
               render: (r) => (
                 <div className="table-actions" style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                   <button className="action-icon-btn primary" onClick={() => handleOpenEditLocation(r)} title="Update Location">
-                    ✏️ Update
+                    Update
                   </button>
                   <button className="action-icon-btn danger" onClick={() => handleDeleteLocation(r)} title="Delete Location">
-                    🗑️ Delete
+                    Delete
                   </button>
                 </div>
               )
@@ -1098,14 +1098,14 @@ const handleAddStaff = async (e) => {
       {activeSection === 'suppliers' && (
         <SectionWorkspaceLayout
           title="Supplier Management"
-          heroIcon="🤝"
+          heroIcon=""
           onAddNew={() => setModalType('ADD_SUPPLIER')}
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Registered Suppliers', value: suppliers.length, icon: '🤝', tone: 'blue', change: 'Approved vendor formulary' },
-            { label: 'Open Purchase Orders', value: purchaseOrders.length, icon: '🛒', tone: 'purple', change: 'Inward procurement cycle' },
-            { label: 'Supplier Compliance', value: '99.2%', icon: '🛡️', tone: 'green', change: 'ISO & GMP certified' },
-            { label: 'Average Lead Time', value: '3.4 Days', icon: '⏱️', tone: 'amber', change: 'Warehouse delivery benchmark' }
+            { label: 'Registered Suppliers', value: suppliers.length, icon: '', tone: 'blue', change: 'Approved vendor formulary' },
+            { label: 'Open Purchase Orders', value: purchaseOrders.length, icon: '', tone: 'purple', change: 'Inward procurement cycle' },
+            { label: 'Supplier Compliance', value: '99.2%', icon: '', tone: 'green', change: 'ISO & GMP certified' },
+            { label: 'Average Lead Time', value: '3.4 Days', icon: '', tone: 'amber', change: 'Warehouse delivery benchmark' }
           ]}
         >
           <DataTable
@@ -1121,10 +1121,10 @@ const handleAddStaff = async (e) => {
               render: (r) => (
                 <div className="table-actions" style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                   <button className="action-icon-btn primary" onClick={() => handleOpenEditSupplier(r)} title="Update Supplier">
-                    ✏️ Update
+                    Update
                   </button>
                   <button className="action-icon-btn danger" onClick={() => handleDeleteSupplier(r)} title="Delete Supplier">
-                    🗑️ Delete
+                    Delete
                   </button>
                 </div>
               )
@@ -1143,13 +1143,13 @@ const handleAddStaff = async (e) => {
       {activeSection === 'procurement' && (
         <SectionWorkspaceLayout
           title="Procurement (PO & GR)"
-          heroIcon="🛒"
+          heroIcon=""
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Total Purchase Orders', value: purchaseOrders.length, icon: '🛒', tone: 'blue', change: 'Issued to suppliers' },
-            { label: 'Awaiting Goods Receipt', value: purchaseOrders.filter(p => p.status === 'SUBMITTED' || p.status === 'APPROVED').length, icon: '⏳', tone: 'amber', change: 'Expected delivery pending' },
-            { label: 'Completed Goods Receipts', value: goodsReceipts.length, icon: '📥', tone: 'green', change: 'Verified inward stock' },
-            { label: 'Total Procurement Spend', value: `₹${purchaseOrders.reduce((acc, p) => acc + (Number(p.total_amount) || 0), 0).toLocaleString()}`, icon: '💰', tone: 'purple', change: 'Cumulative PO value' }
+            { label: 'Total Purchase Orders', value: purchaseOrders.length, icon: '', tone: 'blue', change: 'Issued to suppliers' },
+            { label: 'Awaiting Goods Receipt', value: purchaseOrders.filter(p => p.status === 'SUBMITTED' || p.status === 'APPROVED').length, icon: '', tone: 'amber', change: 'Expected delivery pending' },
+            { label: 'Completed Goods Receipts', value: goodsReceipts.length, icon: '', tone: 'green', change: 'Verified inward stock' },
+            { label: 'Total Procurement Spend', value: `₹${purchaseOrders.reduce((acc, p) => acc + (Number(p.total_amount) || 0), 0).toLocaleString()}`, icon: '', tone: 'purple', change: 'Cumulative PO value' }
           ]}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -1205,7 +1205,7 @@ const handleAddStaff = async (e) => {
                             setModalType('RECEIVE_GOODS');
                           }}
                         >
-                          📥 Receive Goods
+                          Receive Goods
                         </button>
                       )}
                       <button
@@ -1218,7 +1218,7 @@ const handleAddStaff = async (e) => {
                         }}
                         title="Delete PO"
                       >
-                        🗑️ Delete
+                        Delete
                       </button>
                       <button className="action-icon-btn" onClick={() => { setSelectedItem(r); setModalType('VIEW_DETAILS'); }} title="View Details">
                         Details
@@ -1283,14 +1283,14 @@ const handleAddStaff = async (e) => {
       {activeSection === 'pharmacies' && (
         <SectionWorkspaceLayout
           title="Pharmacy Management"
-          heroIcon="🏥"
+          heroIcon=""
           onAddNew={() => setModalType('ADD_PHARMACY')}
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Connected Branches', value: pharmacies.length, icon: '🏥', tone: 'blue', change: 'Active dispensaries' },
-            { label: 'Inter-Service Bridge', value: 'Online', icon: '🔗', tone: 'green', change: 'Real-time sync enabled' },
-            { label: 'Pending Branch Orders', value: stats?.pendingRequests || 0, icon: '📥', tone: 'amber', change: 'Awaiting warehouse supply' },
-            { label: 'Network Health', value: '100%', icon: '🛡️', tone: 'purple', change: 'Zero connection outages' }
+            { label: 'Connected Branches', value: pharmacies.length, icon: '', tone: 'blue', change: 'Active dispensaries' },
+            { label: 'Inter-Service Bridge', value: 'Online', icon: '', tone: 'green', change: 'Real-time sync enabled' },
+            { label: 'Pending Branch Orders', value: stats?.pendingRequests || 0, icon: '', tone: 'amber', change: 'Awaiting warehouse supply' },
+            { label: 'Network Health', value: '100%', icon: '', tone: 'purple', change: 'Zero connection outages' }
           ]}
         >
           <DataTable
@@ -1307,10 +1307,10 @@ const handleAddStaff = async (e) => {
               render: (r) => (
                 <div className="table-actions" style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                   <button className="action-icon-btn primary" onClick={() => handleOpenEditPharmacy(r)} title="Update Branch">
-                    ✏️ Update
+                    Update
                   </button>
                   <button className="action-icon-btn danger" onClick={() => handleDeletePharmacy(r)} title="Delete Branch">
-                    🗑️ Delete
+                    Delete
                   </button>
                 </div>
               )
@@ -1346,7 +1346,7 @@ const handleAddStaff = async (e) => {
                     </>
                   )}
                   {r.status === 'APPROVED' && (
-                    <button className="action-icon-btn primary" onClick={() => handleOpenCreateTransfer(r.request_id || r._id)} title="Create Stock Transfer for this request">🚚 Create Transfer</button>
+                    <button className="action-icon-btn primary" onClick={() => handleOpenCreateTransfer(r.request_id || r._id)} title="Create Stock Transfer for this request">Create Transfer</button>
                   )}
                   <button
                     className="action-icon-btn danger"
@@ -1358,7 +1358,7 @@ const handleAddStaff = async (e) => {
                     }}
                     title="Delete Request"
                   >
-                    🗑️ Delete
+                    Delete
                   </button>
                   <button className="action-icon-btn" onClick={() => { setSelectedItem(r); setModalType('VIEW_DETAILS'); }} title="View Details">
                     Details
@@ -1395,7 +1395,7 @@ const handleAddStaff = async (e) => {
                     </button>
                   )}
                   {r.status === 'DISPATCHED' && (
-                    <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 600 }}>Dispatched ✔</span>
+                    <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 600 }}>Dispatched</span>
                   )}
                   <button
                     className="action-icon-btn"
@@ -1403,7 +1403,7 @@ const handleAddStaff = async (e) => {
                     title="View Dispatch Manifest JSON"
                     style={{ background: '#f8fafc', borderColor: '#cbd5e1' }}
                   >
-                    📄 Manifest
+                    Manifest
                   </button>
                 </div>
               )
@@ -1419,13 +1419,13 @@ const handleAddStaff = async (e) => {
       {activeSection === 'returns' && (
         <SectionWorkspaceLayout
           title="Returns Management"
-          heroIcon="🔄"
+          heroIcon=""
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Total Return Logs', value: (Array.isArray(transfers) ? transfers : []).filter(t => t.status === 'DISPATCHED').length, icon: '🔄', tone: 'blue', change: 'Dispensary returns' },
-            { label: 'Processed RMA', value: '100%', icon: '✅', tone: 'green', change: 'Restocked or quarantined' },
-            { label: 'Damaged / Scrapped', value: '0 Units', icon: '⚠️', tone: 'red', change: 'Zero reported loss' },
-            { label: 'Return Frequency', value: '< 0.5%', icon: '🛡️', tone: 'purple', change: 'Well within threshold' }
+            { label: 'Total Return Logs', value: (Array.isArray(transfers) ? transfers : []).filter(t => t.status === 'DISPATCHED').length, icon: '', tone: 'blue', change: 'Dispensary returns' },
+            { label: 'Processed RMA', value: '100%', icon: '', tone: 'green', change: 'Restocked or quarantined' },
+            { label: 'Damaged / Scrapped', value: '0 Units', icon: '', tone: 'red', change: 'Zero reported loss' },
+            { label: 'Return Frequency', value: '< 0.5%', icon: '', tone: 'purple', change: 'Well within threshold' }
           ]}
         >
           <DataTable
@@ -1452,13 +1452,13 @@ const handleAddStaff = async (e) => {
       {activeSection === 'ledger' && (
         <SectionWorkspaceLayout
           title="Warehouse Transaction Ledger & Reconciliation"
-          heroIcon="📑"
+          heroIcon=""
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Ledger Records', value: ledgerEntries.length, icon: '📜', tone: 'blue', change: 'Append-only audit trail' },
-            { label: 'Stock Reconciliation', value: `${reconciliationReport.filter(r => r.status === 'BALANCED').length} / ${reconciliationReport.length || 1} Balanced`, icon: '⚖️', tone: 'green', change: 'Formula verified' },
-            { label: 'Pending Settlement', value: invoices.filter(i => i.status !== 'PAID').length, icon: '⏳', tone: 'amber', change: 'Awaiting branch payment' },
-            { label: 'Total Invoiced Volume', value: `₹${invoices.reduce((acc, i) => acc + (Number(i.total_amount) || 0), 0).toLocaleString()}`, icon: '💰', tone: 'purple', change: 'Settlement tracking' }
+            { label: 'Ledger Records', value: ledgerEntries.length, icon: '', tone: 'blue', change: 'Append-only audit trail' },
+            { label: 'Stock Reconciliation', value: `${reconciliationReport.filter(r => r.status === 'BALANCED').length} / ${reconciliationReport.length || 1} Balanced`, icon: '', tone: 'green', change: 'Formula verified' },
+            { label: 'Pending Settlement', value: invoices.filter(i => i.status !== 'PAID').length, icon: '', tone: 'amber', change: 'Awaiting branch payment' },
+            { label: 'Total Invoiced Volume', value: `₹${invoices.reduce((acc, i) => acc + (Number(i.total_amount) || 0), 0).toLocaleString()}`, icon: '', tone: 'purple', change: 'Settlement tracking' }
           ]}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -1480,7 +1480,7 @@ const handleAddStaff = async (e) => {
                     borderColor: ledgerTab === 'STOCK_LEDGER' ? 'var(--navy-dark, #0f172a)' : '#cbd5e1'
                   }}
                 >
-                  📦 Stock Movement Ledger (Append-Only)
+                  Stock Movement Ledger (Append-Only)
                 </button>
                 <button
                   type="button"
@@ -1497,7 +1497,7 @@ const handleAddStaff = async (e) => {
                     borderColor: ledgerTab === 'FINANCIAL_LEDGER' ? 'var(--navy-dark, #0f172a)' : '#cbd5e1'
                   }}
                 >
-                  💳 Financial &amp; Invoicing Ledger
+                  Financial &amp; Invoicing Ledger
                 </button>
               </div>
 
@@ -1518,7 +1518,7 @@ const handleAddStaff = async (e) => {
                   cursor: 'pointer'
                 }}
               >
-                ⚖️ Run Stock Reconciliation Audit
+                Run Stock Reconciliation Audit
               </button>
             </div>
 
@@ -1592,13 +1592,13 @@ const handleAddStaff = async (e) => {
       {activeSection === 'alerts' && (
         <SectionWorkspaceLayout
           title="Alerts & Expiry"
-          heroIcon="🔔"
+          heroIcon=""
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Total Active Alerts', value: alerts.length, icon: '🔔', tone: 'blue', change: 'System event notifications' },
-            { label: 'Critical Severity', value: alerts.filter(a => a.severity === 'CRITICAL' || a.severity === 'DANGER').length, icon: '🚨', tone: 'red', change: 'Immediate action needed' },
-            { label: 'Expiry & FEFO Flags', value: stats?.nearExpiryBatches || 0, icon: '⏳', tone: 'amber', change: 'Batches reaching threshold' },
-            { label: 'System Health', value: 'Stable', icon: '🛡️', tone: 'green', change: 'All services operating normally' }
+            { label: 'Total Active Alerts', value: alerts.length, icon: '', tone: 'blue', change: 'System event notifications' },
+            { label: 'Critical Severity', value: alerts.filter(a => a.severity === 'CRITICAL' || a.severity === 'DANGER').length, icon: '', tone: 'red', change: 'Immediate action needed' },
+            { label: 'Expiry & FEFO Flags', value: stats?.nearExpiryBatches || 0, icon: '', tone: 'amber', change: 'Batches reaching threshold' },
+            { label: 'System Health', value: 'Stable', icon: '', tone: 'green', change: 'All services operating normally' }
           ]}
         >
           <DataTable
@@ -1623,7 +1623,7 @@ const handleAddStaff = async (e) => {
                       loadSectionData();
                     });
                   }}>
-                    ✓ Acknowledge
+                    Acknowledge
                   </button>
                 )
               )
@@ -1640,13 +1640,13 @@ const handleAddStaff = async (e) => {
       {activeSection === 'reports' && (
         <SectionWorkspaceLayout
           title="Warehouse Intelligence & Operational Reports"
-          heroIcon="📈"
+          heroIcon=""
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Catalog SKU Count', value: stats?.totalMedicines || medicines.length, icon: '💊', tone: 'blue', change: 'Formulary coverage' },
-            { label: 'Stock Valuation Units', value: (stats?.totalWarehouseStock || stocks.reduce((acc, s) => acc + (s.quantity_on_hand || 0), 0)).toLocaleString(), icon: '📦', tone: 'purple', change: 'Central inventory' },
-            { label: 'Near-Expiry Lots (<90d)', value: batches.filter(b => { const d = new Date(b.expiry_date); const now = new Date(); return d > now && (d - now) / (1000 * 60 * 60 * 24) <= 90; }).length, icon: '⏳', tone: 'amber', change: 'FEFO priority dispatch' },
-            { label: 'Dispatches Recorded', value: transfers.filter(t => t.status === 'DISPATCHED').length, icon: '🚚', tone: 'green', change: 'Supplied to branches' }
+            { label: 'Catalog SKU Count', value: stats?.totalMedicines || medicines.length, icon: '', tone: 'blue', change: 'Formulary coverage' },
+            { label: 'Stock Valuation Units', value: (stats?.totalWarehouseStock || stocks.reduce((acc, s) => acc + (s.quantity_on_hand || 0), 0)).toLocaleString(), icon: '', tone: 'purple', change: 'Central inventory' },
+            { label: 'Near-Expiry Lots (<90d)', value: batches.filter(b => { const d = new Date(b.expiry_date); const now = new Date(); return d > now && (d - now) / (1000 * 60 * 60 * 24) <= 90; }).length, icon: '', tone: 'amber', change: 'FEFO priority dispatch' },
+            { label: 'Dispatches Recorded', value: transfers.filter(t => t.status === 'DISPATCHED').length, icon: '', tone: 'green', change: 'Supplied to branches' }
           ]}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -1694,7 +1694,7 @@ const handleAddStaff = async (e) => {
                       const isExp = exp <= new Date();
                       return (
                         <span style={{ fontWeight: 600, color: isExp ? '#dc2626' : '#1e293b' }}>
-                          {exp.toLocaleDateString()} {isExp ? '❌ (EXPIRED)' : ''}
+                          {exp.toLocaleDateString()} {isExp ? '(EXPIRED)' : ''}
                         </span>
                       );
                     }
@@ -1713,7 +1713,7 @@ const handleAddStaff = async (e) => {
                     key: 'fefo_rank',
                     render: (r, idx) => (
                       <span style={{ padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 600, background: idx === 0 ? '#dcfce7' : '#f1f5f9', color: idx === 0 ? '#166534' : '#475569' }}>
-                        {idx === 0 ? '⭐ Next to Dispatch (FEFO)' : `Queue #${idx + 1}`}
+                        {idx === 0 ? 'Next to Dispatch (FEFO)' : `Queue #${idx + 1}`}
                       </span>
                     )
                   }
@@ -1797,8 +1797,8 @@ const handleAddStaff = async (e) => {
                     render: (r) => {
                       const days = Math.round((new Date(r.expiry_date) - new Date()) / (1000 * 60 * 60 * 24));
                       if (days <= 0) return <span style={{ color: '#dc2626', fontWeight: 700 }}>EXPIRED ({Math.abs(days)}d ago)</span>;
-                      if (days <= 30) return <span style={{ color: '#ea580c', fontWeight: 700 }}>🚨 {days} days left</span>;
-                      return <span style={{ color: '#d97706', fontWeight: 600 }}>⚠️ {days} days left</span>;
+                      if (days <= 30) return <span style={{ color: '#ea580c', fontWeight: 700 }}>{days} days left</span>;
+                      return <span style={{ color: '#d97706', fontWeight: 600 }}>{days} days left</span>;
                     }
                   },
                   {
@@ -1860,15 +1860,15 @@ const handleAddStaff = async (e) => {
       {activeSection === 'users' && (
         <SectionWorkspaceLayout
           title="User Management"
-          heroIcon="👥"
+          heroIcon=""
           onAddNew={() => setModalType('ADD_STAFF')}
           addNewLabel="+ Add Staff Member"
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Registered Users', value: users.length, icon: '👥', tone: 'blue', change: 'Authorized staff accounts' },
-            { label: 'Active Operators', value: users.filter(u => u.isActive !== false).length, icon: '✅', tone: 'green', change: 'Currently enabled' },
-            { label: 'Administrator Roles', value: users.filter(u => u.role?.role_name === 'WAREHOUSE_ADMIN').length, icon: '🛡️', tone: 'purple', change: 'Full administrative rights' },
-            { label: 'Security Status', value: 'RBAC Enforced', icon: '🔒', tone: 'green', change: 'Token authorization active' }
+            { label: 'Registered Users', value: users.length, icon: '', tone: 'blue', change: 'Authorized staff accounts' },
+            { label: 'Active Operators', value: users.filter(u => u.isActive !== false).length, icon: '', tone: 'green', change: 'Currently enabled' },
+            { label: 'Administrator Roles', value: users.filter(u => u.role?.role_name === 'WAREHOUSE_ADMIN').length, icon: '', tone: 'purple', change: 'Full administrative rights' },
+            { label: 'Security Status', value: 'RBAC Enforced', icon: '', tone: 'green', change: 'Token authorization active' }
           ]}
         >
           <DataTable
@@ -1902,13 +1902,13 @@ const handleAddStaff = async (e) => {
       {activeSection === 'audit_logs' && (
         <SectionWorkspaceLayout
           title="Audit Logs"
-          heroIcon="📜"
+          heroIcon=""
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Recorded Audit Events', value: auditLogs.length, icon: '📜', tone: 'blue', change: 'Immutable log records' },
-            { label: 'User Operations', value: new Set(auditLogs.map(l => l.user?._id || l.user)).size, icon: '👥', tone: 'purple', change: 'Distinct operators logged' },
-            { label: 'Database Collections', value: new Set(auditLogs.map(l => l.table_name)).size, icon: '🗄️', tone: 'amber', change: 'Target collections tracked' },
-            { label: 'Audit Chain Status', value: 'Verified', icon: '🛡️', tone: 'green', change: 'Zero tampering detected' }
+            { label: 'Recorded Audit Events', value: auditLogs.length, icon: '', tone: 'blue', change: 'Immutable log records' },
+            { label: 'User Operations', value: new Set(auditLogs.map(l => l.user?._id || l.user)).size, icon: '', tone: 'purple', change: 'Distinct operators logged' },
+            { label: 'Database Collections', value: new Set(auditLogs.map(l => l.table_name)).size, icon: '', tone: 'amber', change: 'Target collections tracked' },
+            { label: 'Audit Chain Status', value: 'Verified', icon: '', tone: 'green', change: 'Zero tampering detected' }
           ]}
         >
           <DataTable
@@ -2278,7 +2278,7 @@ const handleAddStaff = async (e) => {
                 >
                   {displayLocs.map(loc => (
                     <option key={loc._id || loc.location_id} value={loc.location_id || loc._id}>
-                      {loc.zone} &bull; {loc.rack_bin} {loc.cold_storage ? '❄️ (Cold Chain 2°C-8°C)' : ''}
+                      {loc.zone} &bull; {loc.rack_bin} {loc.cold_storage ? '(Cold Chain 2°C-8°C)' : ''}
                     </option>
                   ))}
                 </select>
@@ -2324,7 +2324,7 @@ const handleAddStaff = async (e) => {
               </div>
             </div>
             <span style={{ fontSize: '11px', background: '#e0f2fe', color: '#0369a1', padding: '4px 10px', borderRadius: '9999px', fontWeight: 700 }}>
-              ⚡ System Allocated
+              System Allocated
             </span>
           </div>
 
@@ -2364,7 +2364,7 @@ const handleAddStaff = async (e) => {
 
                 {pendingReqs.length === 0 && (
                   <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '12px 14px', color: '#b45309', fontSize: '12px', marginBottom: '14px' }}>
-                    ℹ️ No pending pharmacy supply requests found. To create a transfer, wait for a branch to submit a replenishment request, or use the <strong>Fulfill Request</strong> shortcut from the Supply Requests desk.
+                    No pending pharmacy supply requests found. To create a transfer, wait for a branch to submit a replenishment request, or use the <strong>Fulfill Request</strong> shortcut from the Supply Requests desk.
                   </div>
                 )}
 
@@ -2374,7 +2374,7 @@ const handleAddStaff = async (e) => {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
                       <div>
                         <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '13px' }}>
-                          📍 Destination: {selectedReq.pharmacy?.name || 'Branch Pharmacy'}
+                          Destination: {selectedReq.pharmacy?.name || 'Branch Pharmacy'}
                         </div>
                         <div style={{ color: '#64748b', fontSize: '11px', marginTop: '2px' }}>
                           Address: {selectedReq.pharmacy?.address || 'Dispensary'} &bull; Branch ID: {selectedReq.pharmacy?.pharmacy_id || 'PHARM'}
@@ -2392,7 +2392,7 @@ const handleAddStaff = async (e) => {
 
                     <div>
                       <div style={{ fontWeight: 700, color: '#1e293b', marginBottom: '8px', display: 'flex', justifyContent: 'space-between' }}>
-                        <span>📦 Line Items &amp; Stock Transfer Allocation:</span>
+                        <span>Line Items &amp; Stock Transfer Allocation:</span>
                         <span style={{ fontSize: '11.5px', color: '#64748b' }}>({reqItems.length} requested medicine(s))</span>
                       </div>
 
@@ -2438,19 +2438,19 @@ const handleAddStaff = async (e) => {
                                 if (warehouseAvail >= reqQty) {
                                   statusBadge = (
                                     <span style={{ padding: '3px 8px', borderRadius: '4px', background: '#dcfce7', color: '#15803d', fontWeight: 600, fontSize: '11px' }}>
-                                      ✓ Full Stock ({transferable} units)
+                                      Full Stock ({transferable} units)
                                     </span>
                                   );
                                 } else if (warehouseAvail > 0) {
                                   statusBadge = (
                                     <span style={{ padding: '3px 8px', borderRadius: '4px', background: '#fef3c7', color: '#b45309', fontWeight: 600, fontSize: '11px' }}>
-                                      ⚠️ Partial ({transferable} now / {shortfall} backorder)
+                                      Partial ({transferable} now / {shortfall} backorder)
                                     </span>
                                   );
                                 } else {
                                   statusBadge = (
                                     <span style={{ padding: '3px 8px', borderRadius: '4px', background: '#fee2e2', color: '#b91c1c', fontWeight: 600, fontSize: '11px' }}>
-                                      ❌ Out of Stock ({reqQty} backorder)
+                                      Out of Stock ({reqQty} backorder)
                                     </span>
                                   );
                                 }
@@ -2485,17 +2485,17 @@ const handleAddStaff = async (e) => {
                     {/* Informative Status Banner for Out of Stock / Partial Fulfillment */}
                     {reqItems.length > 0 && allAvailable && (
                       <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#166534', padding: '10px 12px', borderRadius: '6px', fontSize: '11.5px' }}>
-                        ✅ <strong>100% Stock Available:</strong> All requested units will be allocated immediately using the FEFO algorithm (earliest-expiring active lots first).
+                        <strong>100% Stock Available:</strong> All requested units will be allocated immediately using the FEFO algorithm (earliest-expiring active lots first).
                       </div>
                     )}
                     {reqItems.length > 0 && !allAvailable && anyTransferable && (
                       <div style={{ background: '#fffbeb', border: '1px solid #fde68a', color: '#b45309', padding: '10px 12px', borderRadius: '6px', fontSize: '11.5px' }}>
-                        ⚠️ <strong>Partial Fulfillment Notice:</strong> Some requested medicines have limited warehouse stock. Available units will be allocated now, and the remaining shortage will automatically remain on this supply request as a pending backorder.
+                        <strong>Partial Fulfillment Notice:</strong> Some requested medicines have limited warehouse stock. Available units will be allocated now, and the remaining shortage will automatically remain on this supply request as a pending backorder.
                       </div>
                     )}
                     {reqItems.length > 0 && !anyTransferable && (
                       <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', padding: '10px 12px', borderRadius: '6px', fontSize: '11.5px' }}>
-                        ❌ <strong>Out of Stock:</strong> None of the requested items currently have available stock in the central warehouse. Inward goods must be received from suppliers before this request can be transferred.
+                        <strong>Out of Stock:</strong> None of the requested items currently have available stock in the central warehouse. Inward goods must be received from suppliers before this request can be transferred.
                       </div>
                     )}
                   </div>
@@ -2823,7 +2823,7 @@ const handleAddStaff = async (e) => {
                 showToast('Manifest data copied to clipboard!', 'success');
               }}
             >
-              📋 Copy Raw Manifest Data
+              Copy Raw Manifest Data
             </button>
           </div>
           <EntityDetailsTable data={selectedManifest} title="Dispatch Manifest" />
@@ -2834,7 +2834,7 @@ const handleAddStaff = async (e) => {
       </Modal>
 
       {/* Reconciliation Audit Modal */}
-      <Modal isOpen={reconciliationModalOpen} onClose={() => setReconciliationModalOpen(false)} title="⚖️ Central Warehouse Stock Reconciliation Audit">
+      <Modal isOpen={reconciliationModalOpen} onClose={() => setReconciliationModalOpen(false)} title="Central Warehouse Stock Reconciliation Audit">
         <div className="modal-form-body" style={{ maxWidth: '900px' }}>
           <div style={{ maxHeight: '380px', overflowY: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left' }}>
@@ -2875,7 +2875,7 @@ const handleAddStaff = async (e) => {
                         background: r.status === 'BALANCED' ? '#dcfce7' : '#fee2e2',
                         color: r.status === 'BALANCED' ? '#15803d' : '#b91c1c'
                       }}>
-                        {r.status === 'BALANCED' ? '✓ BALANCED' : '⚠️ MISMATCH'}
+                        {r.status === 'BALANCED' ? 'BALANCED' : 'MISMATCH'}
                       </span>
                     </td>
                   </tr>

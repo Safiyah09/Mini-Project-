@@ -33,10 +33,10 @@ let totalFailed = 0;
 
 function assert(condition, testName) {
   if (condition) {
-    console.log(`  ✓ PASS: ${testName}`);
+    console.log(`  PASS: ${testName}`);
     totalPassed++;
   } else {
-    console.error(`  ✗ FAIL: ${testName}`);
+    console.error(`  FAIL: ${testName}`);
     totalFailed++;
     throw new Error(`Assertion failed: ${testName}`);
   }
@@ -646,11 +646,11 @@ async function runFinalVerificationSuite() {
     assert(retryLedgerRows[0].notes === 'Attempt 2 successful commit', 'Committed row matches successful attempt');
 
     console.log('\n================================================================');
-    console.log(` ALL ${totalPassed}/${totalPassed + totalFailed} FINAL VERIFICATION TESTS PASSED SUCCESSFULLY! ✓`);
+    console.log(` ALL ${totalPassed}/${totalPassed + totalFailed} FINAL VERIFICATION TESTS PASSED SUCCESSFULLY!`);
     console.log('================================================================\n');
 
   } catch (err) {
-    console.error('\n✗ Final Verification Suite Encountered an Error:', err);
+    console.error('\nFinal Verification Suite Encountered an Error:', err);
     process.exitCode = 1;
   } finally {
     if (server) {

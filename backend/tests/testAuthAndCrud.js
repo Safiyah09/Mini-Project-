@@ -42,7 +42,7 @@ async function testAPIs() {
       throw new Error('Warehouse login failed');
     }
     const whToken = whLoginRes.data.data.token;
-    console.log('✓ Warehouse JWT token received.');
+    console.log('Warehouse JWT token received.');
 
     // -------------------------------------------------------------------------
     // 2. Warehouse Profile (GET /api/warehouse/auth/me)
@@ -53,7 +53,7 @@ async function testAPIs() {
     });
     console.log('Status:', whMeRes.status);
     console.log('User:', whMeRes.data.data.user.name, '| Role:', whMeRes.data.data.user.role.role_name);
-    console.log('✓ Warehouse authenticated profile verified.');
+    console.log('Warehouse authenticated profile verified.');
 
     // -------------------------------------------------------------------------
     // 3. Warehouse CRUD: Create & List Suppliers
@@ -77,7 +77,7 @@ async function testAPIs() {
       headers: { Authorization: `Bearer ${whToken}` }
     });
     console.log('Suppliers Count:', listSupRes.data.data.suppliers.length);
-    console.log('✓ Warehouse Suppliers CRUD verified.');
+    console.log('Warehouse Suppliers CRUD verified.');
 
     // -------------------------------------------------------------------------
     // 4. Pharmacy Auth: Login as pharmadmin
@@ -93,7 +93,7 @@ async function testAPIs() {
       throw new Error('Pharmacy login failed');
     }
     const phToken = phLoginRes.data.data.token;
-    console.log('✓ Pharmacy JWT token received.');
+    console.log('Pharmacy JWT token received.');
 
     // -------------------------------------------------------------------------
     // 5. Pharmacy CRUD: Create & List Customers
@@ -116,7 +116,7 @@ async function testAPIs() {
       headers: { Authorization: `Bearer ${phToken}` }
     });
     console.log('Customers Count:', listCustRes.data.data.customers.length);
-    console.log('✓ Pharmacy Customers CRUD verified.');
+    console.log('Pharmacy Customers CRUD verified.');
 
     // -------------------------------------------------------------------------
     // 6. Pharmacy CRUD: List Medicines
@@ -126,14 +126,14 @@ async function testAPIs() {
       headers: { Authorization: `Bearer ${phToken}` }
     });
     console.log('Pharmacy Medicines Count:', listPhMedRes.data.data.medicines.length);
-    console.log('✓ Pharmacy Medicines catalog verified.');
+    console.log('Pharmacy Medicines catalog verified.');
 
     console.log('\n================================================================');
-    console.log(' ALL 6/6 TEST PHASES PASSED SUCCESSFULLY! ✓');
+    console.log(' ALL 6/6 TEST PHASES PASSED SUCCESSFULLY!');
     console.log('================================================================\n');
 
   } catch (err) {
-    console.error('✗ Test failed:', err);
+    console.error('Test failed:', err);
     process.exitCode = 1;
   } finally {
     server.close();

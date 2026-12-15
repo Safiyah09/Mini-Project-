@@ -89,7 +89,7 @@ export default function MedflowLoginView({ onAuthSuccess, showToast }) {
           {/* Header Branding */}
           <div className="login-header-branding" style={{ textAlign: 'center', marginBottom: '22px' }}>
             <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', borderRadius: '12px', background: '#fee2e2', color: '#dc2626', marginBottom: '10px', fontSize: '24px' }}>
-              💊
+             
             </div>
             <h2 style={{ fontSize: '1.35rem', fontWeight: 700, color: '#0f172a', margin: '0 0 6px 0' }}>Welcome to Medflow</h2>
             <p style={{ fontSize: '0.85rem', color: '#64748b', margin: 0 }}>Sign in with your organization credentials</p>
@@ -157,7 +157,7 @@ export default function MedflowLoginView({ onAuthSuccess, showToast }) {
           {/* Quick 1-Click Demo Credentials Pill Bar */}
           <div className="demo-credentials-bar" style={{ marginTop: '16px', padding: '10px 12px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
             <div style={{ color: '#475569', fontWeight: 600, fontSize: '11px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span>⚡ Quick Credentials</span>
+              <span>Quick Credentials</span>
               <span style={{ fontSize: '10px', color: '#94a3b8', textTransform: 'none' }}>Click to autofill</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px' }}>
@@ -170,7 +170,7 @@ export default function MedflowLoginView({ onAuthSuccess, showToast }) {
                 }}
                 style={{ padding: '6px 8px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontSize: '11px', textAlign: 'left', display: 'flex', flexDirection: 'column', transition: 'all 0.15s ease' }}
               >
-                <span style={{ fontWeight: 600, color: '#0f172a' }}>🛡️ Warehouse Admin</span>
+                <span style={{ fontWeight: 600, color: '#0f172a' }}>Warehouse Admin</span>
                 <span style={{ color: '#64748b', fontSize: '10px' }}>admin / Password@123</span>
               </button>
               <button
@@ -182,7 +182,7 @@ export default function MedflowLoginView({ onAuthSuccess, showToast }) {
                 }}
                 style={{ padding: '6px 8px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontSize: '11px', textAlign: 'left', display: 'flex', flexDirection: 'column', transition: 'all 0.15s ease' }}
               >
-                <span style={{ fontWeight: 600, color: '#0f172a' }}>📦 Warehouse Staff</span>
+                <span style={{ fontWeight: 600, color: '#0f172a' }}>Warehouse Staff</span>
                 <span style={{ color: '#64748b', fontSize: '10px' }}>whstaff / Password@123</span>
               </button>
               <button
@@ -194,7 +194,7 @@ export default function MedflowLoginView({ onAuthSuccess, showToast }) {
                 }}
                 style={{ padding: '6px 8px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontSize: '11px', textAlign: 'left', display: 'flex', flexDirection: 'column', transition: 'all 0.15s ease' }}
               >
-                <span style={{ fontWeight: 600, color: '#0f172a' }}>🏥 Pharmacy Admin</span>
+                <span style={{ fontWeight: 600, color: '#0f172a' }}>Pharmacy Admin</span>
                 <span style={{ color: '#64748b', fontSize: '10px' }}>pharmadmin / Password@123</span>
               </button>
               <button
@@ -206,7 +206,7 @@ export default function MedflowLoginView({ onAuthSuccess, showToast }) {
                 }}
                 style={{ padding: '6px 8px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontSize: '11px', textAlign: 'left', display: 'flex', flexDirection: 'column', transition: 'all 0.15s ease' }}
               >
-                <span style={{ fontWeight: 600, color: '#0f172a' }}>💊 Pharmacy Staff</span>
+                <span style={{ fontWeight: 600, color: '#0f172a' }}>Pharmacy Staff</span>
                 <span style={{ color: '#64748b', fontSize: '10px' }}>phstaff / Password@123</span>
               </button>
             </div>

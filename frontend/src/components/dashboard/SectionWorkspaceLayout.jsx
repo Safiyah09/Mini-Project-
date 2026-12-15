@@ -3,7 +3,7 @@ import React from 'react';
 export default function SectionWorkspaceLayout({
   title,
   systemType = 'WAREHOUSE',
-  heroIcon = '📦',
+  heroIcon = '',
   stats = [],
   onAddNew,
   addNewLabel = '+ Create new',
@@ -38,7 +38,7 @@ export default function SectionWorkspaceLayout({
           {stats.map((s, idx) => (
             <div className="stat-card" key={idx}>
               <div className={`stat-icon ${s.tone || 'blue'}`}>
-                {s.icon || '📊'}
+                {s.icon || ''}
               </div>
               <div className="stat-copy">
                 <div className="stat-label">{s.label}</div>
@@ -89,10 +89,10 @@ export default function SectionWorkspaceLayout({
           <h2>Quick actions</h2>
           
           <button onClick={() => window.print()}>
-            <span>📄</span> Export report
+            <span></span> Export report
           </button>
           <button onClick={() => onSelectSection && onSelectSection('alerts')}>
-            <span>🔔</span> Configure alerts
+            <span></span> Configure alerts
           </button>
         </div>
       </div>

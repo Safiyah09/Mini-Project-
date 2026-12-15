@@ -1088,7 +1088,7 @@ form {
 }
 
 .system-capabilities li::before {
-  content: "✔";
+  content: "";
   position: absolute;
   left: 0;
   color: var(--teal-primary);
