@@ -15,7 +15,24 @@ export default function App() {
     try {
       const stored = sessionStorage.getItem('pharma_auth_session') || localStorage.getItem('pharma_auth_session');
       if (stored) {
-        setSession(JSON.parse(stored));
+        const parsed = JSON.parse(stored);
+        let isExpired = false;
+        if (parsed?.token && typeof parsed.token === 'string' && parsed.token.split('.').length === 3) {
+          try {
+            const payload = JSON.parse(atob(parsed.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+            if (payload?.exp && payload.exp * 1000 <= Date.now()) {
+              isExpired = true;
+            }
+          } catch {
+            // Leave server to validate if payload cannot be decoded
+          }
+        }
+        if (isExpired) {
+          sessionStorage.removeItem('pharma_auth_session');
+          localStorage.removeItem('pharma_auth_session');
+        } else {
+          setSession(parsed);
+        }
       }
     } catch {
       // Ignore parse errors
@@ -30,6 +47,18 @@ export default function App() {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 4000);
   }, []);
+
+  // Automatically recover to login screen if an active session receives 401
+  useEffect(() => {
+    const onAuthExpired = () => {
+      setSession(null);
+      sessionStorage.removeItem('pharma_auth_session');
+      localStorage.removeItem('pharma_auth_session');
+      showToast('Session expired or invalid. Please sign in again.', 'error');
+    };
+    window.addEventListener('pharma-auth-expired', onAuthExpired);
+    return () => window.removeEventListener('pharma-auth-expired', onAuthExpired);
+  }, [showToast]);
 
   const handleAuthSuccess = (sessionData) => {
     setSession(sessionData);

@@ -29,6 +29,22 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+// Clear stale/expired JWT sessions cleanly on 401 from protected endpoints
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const reqUrl = error?.config?.url || '';
+    const isAuthEndpoint = reqUrl.includes('/auth/login') || reqUrl.includes('/auth/register');
+    if (status === 401 && !isAuthEndpoint) {
+      sessionStorage.removeItem('pharma_auth_session');
+      localStorage.removeItem('pharma_auth_session');
+      window.dispatchEvent(new Event('pharma-auth-expired'));
+    }
+    return Promise.reject(error);
+  }
+);
+
 export const authService = {
   // Health check
   checkHealth: async () => {
