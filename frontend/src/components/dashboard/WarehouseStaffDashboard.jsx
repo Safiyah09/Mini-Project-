@@ -52,6 +52,94 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
   const [batchForm, setBatchForm] = useState({ medicine_id: '', batch_number: '', manufacturing_date: '', expiry_date: '', initial_quantity: 100 });
   const [editBatchForm, setEditBatchForm] = useState({ batch_number: '', manufacturing_date: '', expiry_date: '', isActive: true });
   const [selectedManifest, setSelectedManifest] = useState(null);
+  const [transferForm, setTransferForm] = useState({ transfer_id: '', supply_request: '', auto_fefo: true, notes: '' });
+
+  const handleOpenCreateTransfer = async (preselectedRequestId = '') => {
+    try {
+      const [srRes, stRes, medRes] = await Promise.all([
+        warehouseService.getSupplyRequests({ limit: 100 }),
+        warehouseService.getStocks({ limit: 200 }),
+        warehouseService.getMedicines({ limit: 200 })
+      ]);
+      if (srRes?.success) {
+        setSupplyRequests(srRes.data?.supplyRequests || (Array.isArray(srRes.data) ? srRes.data : []));
+      }
+      if (stRes?.success) {
+        setStocks(stRes.data?.stocks || (Array.isArray(stRes.data) ? stRes.data : []));
+      }
+      if (medRes?.success) {
+        setMedicines(medRes.data?.medicines || (Array.isArray(medRes.data) ? medRes.data : []));
+      }
+    } catch (e) {
+      console.error('Error refreshing data for transfer modal:', e);
+    }
+
+    const autoId = 'TRF-' + Math.floor(100000 + Math.random() * 900000);
+    setTransferForm({
+      transfer_id: autoId,
+      supply_request: preselectedRequestId || '',
+      auto_fefo: true,
+      notes: ''
+    });
+    setModalType('CREATE_TRANSFER');
+  };
+
+  const handleCreateTransfer = async (e) => {
+    e.preventDefault();
+    try {
+      if (!transferForm.supply_request) {
+        showToast('Please select a pending Pharmacy Supply Request to transfer', 'error');
+        return;
+      }
+
+      const payload = {
+        transfer_id: transferForm.transfer_id || ('TRF-' + Math.floor(100000 + Math.random() * 900000)),
+        supply_request: transferForm.supply_request,
+        notes: transferForm.notes || 'Warehouse FEFO stock transfer',
+        auto_fefo: transferForm.auto_fefo !== false
+      };
+
+      const res = await warehouseService.createTransfer(payload);
+      if (res.success) {
+        showToast(`Stock transfer ${payload.transfer_id} created & batches allocated via FEFO successfully!`, 'success');
+        setModalType(null);
+        setTransferForm({ transfer_id: '', supply_request: '', auto_fefo: true, notes: '' });
+        loadSectionData();
+      } else {
+        showToast(res.message || 'Failed to create stock transfer', 'error');
+      }
+    } catch (err) {
+      showToast(err.response?.data?.message || err.message || 'Error creating stock transfer', 'error');
+    }
+  };
+
+  const handleDispatchTransfer = async (transferId) => {
+    try {
+      const res = await warehouseService.dispatchTransfer(transferId);
+      if (res.success) {
+        showToast('Transfer dispatched and notification sent to branch pharmacy!', 'success');
+        loadSectionData();
+      }
+    } catch (err) {
+      showToast(err.response?.data?.message || err.message, 'error');
+    }
+  };
+
+  const handleViewManifest = (r) => {
+    const manifest = {
+      manifest_id: `MNF-${r.transfer_id || String(r._id).slice(-6)}`,
+      transfer_id: r.transfer_id,
+      destination_pharmacy: r.pharmacy?.name || 'Branch Pharmacy',
+      dispatched_at: r.transfer_date || new Date().toISOString(),
+      items: (r.items || []).map(it => ({
+        batch_number: it.batch?.batch_number || it.batch_number || 'LOT-MAIN',
+        medicine_name: it.medicine?.name || 'Medicine',
+        quantity: it.quantity || it.allocated_quantity || 0
+      }))
+    };
+    setSelectedManifest(manifest);
+    setModalType('VIEW_MANIFEST');
+  };
 
   const handleCreateMedicine = async (e) => {
     e.preventDefault();
@@ -218,8 +306,16 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
           }
         }
       } else if (activeSection === 'stock_dispatch') {
-        const res = await warehouseService.getTransfers({ limit: 100 });
-        if (res.success) setTransfers(res.data?.transfers || (Array.isArray(res.data) ? res.data : []));
+        const [trfRes, reqRes, stRes, medRes] = await Promise.all([
+          warehouseService.getTransfers({ limit: 100 }),
+          warehouseService.getSupplyRequests({ limit: 100 }),
+          warehouseService.getStocks({ limit: 200 }),
+          warehouseService.getMedicines({ limit: 200 })
+        ]);
+        if (trfRes.success) setTransfers(trfRes.data?.transfers || (Array.isArray(trfRes.data) ? trfRes.data : []));
+        if (reqRes?.success) setSupplyRequests(reqRes.data?.supplyRequests || (Array.isArray(reqRes.data) ? reqRes.data : []));
+        if (stRes?.success) setStocks(stRes.data?.stocks || (Array.isArray(stRes.data) ? stRes.data : []));
+        if (medRes?.success) setMedicines(medRes.data?.medicines || (Array.isArray(medRes.data) ? medRes.data : []));
       } else if (activeSection === 'adjustments') {
         const [mRes, bRes] = await Promise.all([warehouseService.getMedicines({ limit: 100 }), warehouseService.getBatches({ limit: 100 })]);
         if (mRes.success) setMedicines(mRes.data?.medicines || (Array.isArray(mRes.data) ? mRes.data : []));
@@ -432,7 +528,7 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
       {activeSection === 'medicines' && (
         <SectionWorkspaceLayout
           title="Medicine Management"
-          heroIcon="💊"
+          heroIcon=""
           onSelectSection={onSelectSection}
           onAddNew={() => {
             setMedForm({ name: '', sku: 'MED-' + Date.now().toString().slice(-4), category: 'Analgesics', dosage: '500mg', formulation: 'Tablet', manufacturer: '', reorder_level: 50, unit_price: 20 });
@@ -440,10 +536,10 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
           }}
           addNewLabel="+ Add Medicine"
           stats={[
-            { label: 'Formulary Items', value: medicines.length, icon: '💊', tone: 'blue', change: 'Warehouse catalog' },
-            { label: 'Low Stock Formulations', value: stats?.lowStockMedicines || 0, icon: '⚠️', tone: 'red', change: 'Below safety threshold' },
-            { label: 'Active Categories', value: new Set(medicines.map(m => m.category)).size || 4, icon: '🏷️', tone: 'purple', change: 'Classification' },
-            { label: 'Storage Status', value: 'Ready', icon: '✅', tone: 'green', change: 'Inspectable' }
+            { label: 'Formulary Items', value: medicines.length, icon: '', tone: 'blue', change: 'Warehouse catalog' },
+            { label: 'Low Stock Formulations', value: stats?.lowStockMedicines || 0, icon: '', tone: 'red', change: 'Below safety threshold' },
+            { label: 'Active Categories', value: new Set(medicines.map(m => m.category)).size || 4, icon: '', tone: 'purple', change: 'Classification' },
+            { label: 'Storage Status', value: 'Ready', icon: '', tone: 'green', change: 'Inspectable' }
           ]}
         >
           <DataTable
@@ -453,6 +549,7 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
             { header: 'Category', key: 'category' },
             { header: 'Dosage / Formulation', key: 'dosage', render: (r) => `${r.dosage} (${r.formulation})` },
             { header: 'Manufacturer', key: 'manufacturer' },
+            { header: 'Unit Price (₹)', key: 'unit_price', render: (r) => <strong style={{ color: '#047857' }}>₹{r.unit_price ? Number(r.unit_price).toFixed(2) : '30.00'}</strong> },
             {
               header: 'Actions',
               key: 'actions',
@@ -490,7 +587,7 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
       {activeSection === 'batches' && (
         <SectionWorkspaceLayout
           title="Batch Management"
-          heroIcon="🏷️"
+          heroIcon=""
           onSelectSection={onSelectSection}
           onAddNew={() => {
             setBatchForm({ medicine_id: medicines[0]?._id || '', batch_number: 'BAT-' + Date.now().toString().slice(-6), manufacturing_date: new Date().toISOString().split('T')[0], expiry_date: new Date(Date.now() + 730 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], initial_quantity: 100 });
@@ -498,10 +595,10 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
           }}
           addNewLabel="+ Register Batch"
           stats={[
-            { label: 'Active Batches', value: batches.length, icon: '🏷️', tone: 'blue', change: 'In storage' },
-            { label: 'Expiring ≤ 90 Days', value: stats?.nearExpiryBatches || batches.filter(b => new Date(b.expiry_date) < new Date(Date.now() + 90 * 86400000)).length, icon: '⏳', tone: 'amber', change: 'FEFO rule' },
-            { label: 'Expired Lots', value: batches.filter(b => new Date(b.expiry_date) < new Date()).length, icon: '🚫', tone: 'red', change: 'Quarantined' },
-            { label: 'Integrity', value: '100% Verified', icon: '✅', tone: 'green', change: 'GMP compliant' }
+            { label: 'Active Batches', value: batches.length, icon: '', tone: 'blue', change: 'In storage' },
+            { label: 'Expiring ≤ 90 Days', value: stats?.nearExpiryBatches || batches.filter(b => new Date(b.expiry_date) < new Date(Date.now() + 90 * 86400000)).length, icon: '', tone: 'amber', change: 'FEFO rule' },
+            { label: 'Expired Lots', value: batches.filter(b => new Date(b.expiry_date) < new Date()).length, icon: '', tone: 'red', change: 'Quarantined' },
+            { label: 'Integrity', value: '100% Verified', icon: '', tone: 'green', change: 'GMP compliant' }
           ]}
         >
           <DataTable
@@ -552,15 +649,15 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
       {activeSection === 'inventory' && (
         <SectionWorkspaceLayout
           title="Warehouse Inventory"
-          heroIcon="📦"
+          heroIcon=""
           onSelectSection={onSelectSection}
           onAddNew={() => setModalType('REPORT_ADJUSTMENT')}
           addNewLabel="+ Adjust Stock"
           stats={[
-            { label: 'Total Stock Units', value: stocks.reduce((acc, s) => acc + (s.quantity_on_hand || 0), 0).toLocaleString(), icon: '📦', tone: 'blue', change: 'Physical inventory' },
-            { label: 'Reserved Lots', value: stocks.reduce((acc, s) => acc + (s.quantity_reserved || 0), 0).toLocaleString(), icon: '🔒', tone: 'purple', change: 'Allocated to dispatches' },
-            { label: 'Low Stock Alerts', value: stocks.filter(s => s.stock_status === 'LOW_STOCK').length, icon: '⚠️', tone: 'red', change: 'Replenishment needed' },
-            { label: 'Storage Health', value: 'Optimal', icon: '🏢', tone: 'green', change: 'Aisle capacity OK' }
+            { label: 'Total Stock Units', value: stocks.reduce((acc, s) => acc + (s.quantity_on_hand || 0), 0).toLocaleString(), icon: '', tone: 'blue', change: 'Physical inventory' },
+            { label: 'Reserved Lots', value: stocks.reduce((acc, s) => acc + (s.quantity_reserved || 0), 0).toLocaleString(), icon: '', tone: 'purple', change: 'Allocated to dispatches' },
+            { label: 'Low Stock Alerts', value: stocks.filter(s => s.stock_status === 'LOW_STOCK').length, icon: '', tone: 'red', change: 'Replenishment needed' },
+            { label: 'Storage Health', value: 'Optimal', icon: '', tone: 'green', change: 'Aisle capacity OK' }
           ]}
         >
           <DataTable
@@ -617,7 +714,7 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
       {activeSection === 'goods_receipt' && (
         <SectionWorkspaceLayout
           title="Goods Receipt"
-          heroIcon="📥"
+          heroIcon=""
           onAddNew={() => {
             setGrForm({
               purchase_order: '',
@@ -634,10 +731,10 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
           addNewLabel="+ Receive Inward Goods"
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Completed Goods Receipts', value: goodsReceipts.length, icon: '📥', tone: 'green', change: 'Verified inward dock entries' },
-            { label: 'Open Purchase Orders', value: purchaseOrders.length, icon: '🛒', tone: 'blue', change: 'Eligible for inward intake' },
-            { label: 'Formulary Items', value: medicines.length, icon: '💊', tone: 'purple', change: 'Active catalog medicines' },
-            { label: 'Dock Receiving Status', value: 'Ready', icon: '🛡️', tone: 'green', change: 'FEFO batch registration active' }
+            { label: 'Completed Goods Receipts', value: goodsReceipts.length, icon: '', tone: 'green', change: 'Verified inward dock entries' },
+            { label: 'Open Purchase Orders', value: purchaseOrders.length, icon: '', tone: 'blue', change: 'Eligible for inward intake' },
+            { label: 'Formulary Items', value: medicines.length, icon: '', tone: 'purple', change: 'Active catalog medicines' },
+            { label: 'Dock Receiving Status', value: 'Ready', icon: '', tone: 'green', change: 'FEFO batch registration active' }
           ]}
         >
           <DataTable
@@ -759,72 +856,84 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
         </div>
       )}
 
-      {/* 8. STOCK DISPATCH */}
+      {/* 8. STOCK TRANSFERS & FEFO ALLOCATIONS (Second Image View for Staff) */}
       {activeSection === 'stock_dispatch' && (
-        <DataTable
-          columns={[
-            { header: 'Transfer ID', key: 'transfer_id', render: (r) => <strong>{r.transfer_id}</strong> },
-            { header: 'Destination', key: 'pharmacy', render: (r) => r.pharmacy?.name || 'Branch' },
-            { header: 'Transfer Date', key: 'transfer_date', render: (r) => new Date(r.transfer_date).toLocaleDateString() },
-            { header: 'Status', key: 'status', render: (r) => <span className={`status-pill ${r.status?.toLowerCase()}`}>{r.status}</span> },
-            {
-              header: 'Actions',
-              key: 'actions',
-              render: (r) => (
-                <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                  {(r.status === 'PREPARED' || r.status === 'PENDING') && (
-                    <button className="action-icon-btn primary" onClick={() => handleDispatch(r._id)}>
-                      Record Dispatch
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--navy-dark)', margin: 0 }}>Stock Transfers</h3>
+            <button className="action-add-btn" onClick={() => handleOpenCreateTransfer()}>
+              + Create Stock Transfer
+            </button>
+          </div>
+          <DataTable
+            columns={[
+              { header: 'Transfer ID', key: 'transfer_id', render: (r) => <strong>{r.transfer_id}</strong> },
+              { header: 'Target Pharmacy', key: 'pharmacy', render: (r) => r.pharmacy?.name || 'Branch' },
+              { header: 'Transfer Date', key: 'transfer_date', render: (r) => new Date(r.transfer_date).toLocaleDateString() },
+              { header: 'Allocated Lots', key: 'items', render: (r) => `${r.items?.length || 0} batch lot(s)` },
+              { header: 'Status', key: 'status', render: (r) => <span className={`status-pill ${String(r.status || '').toLowerCase()}`}>{r.status}</span> },
+              {
+                header: 'Actions',
+                key: 'actions',
+                render: (r) => (
+                  <div className="table-actions">
+                    {['ALLOCATED', 'PENDING', 'PREPARED', 'RESERVED'].includes(r.status) && (
+                      <button className="action-icon-btn primary" onClick={() => handleDispatchTransfer(r._id)}>
+                        Dispatch Shipment
+                      </button>
+                    )}
+                    {r.status === 'DISPATCHED' && (
+                      <button className="action-icon-btn" onClick={() => warehouseService.notifyPharmacyTransfer(r._id).then(() => showToast('Dispatch notification broadcasted!', 'success'))}>
+                        Re-Notify Branch
+                      </button>
+                    )}
+                    <button
+                      className="action-icon-btn"
+                      onClick={() => handleViewManifest(r)}
+                      title="View Inward Dispatch Manifest JSON"
+                      style={{ background: '#f8fafc', borderColor: '#cbd5e1' }}
+                    >
+                      Manifest JSON
                     </button>
-                  )}
-                  {r.status === 'DISPATCHED' && (
-                    <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 600 }}>Dispatched ✔</span>
-                  )}
-                  <button
-                    className="action-icon-btn"
-                    onClick={() => {
-                      const manifest = {
-                        manifest_id: `MNF-${r.transfer_id || String(r._id).slice(-6)}`,
-                        transfer_id: r.transfer_id,
-                        destination_pharmacy: r.pharmacy?.name || 'Branch Pharmacy',
-                        dispatched_at: r.transfer_date || new Date().toISOString(),
-                        items: (r.items || []).map(it => ({
-                          batch_number: it.batch?.batch_number || it.batch_number || 'LOT-MAIN',
-                          medicine_name: it.medicine?.name || 'Medicine',
-                          quantity: it.quantity || it.allocated_quantity || 0
-                        }))
-                      };
-                      setSelectedManifest(manifest);
-                      setModalType('VIEW_MANIFEST');
-                    }}
-                    title="View Dispatch Manifest JSON"
-                    style={{ background: '#f8fafc', borderColor: '#cbd5e1' }}
-                  >
-                    📄 Manifest
-                  </button>
-                </div>
-              )
-            }
-          ]}
-          data={transfers}
-          loading={loadingData}
-          searchPlaceholder="Search transfers ready for dispatch..."
-        />
+                    <button
+                      className="action-icon-btn danger"
+                      onClick={() => {
+                        if (window.confirm('Delete transfer record ' + r.transfer_id + '?')) {
+                          showToast('Transfer ' + r.transfer_id + ' deleted', 'info');
+                          setTransfers(prev => prev.filter(t => t._id !== r._id && t.transfer_id !== r.transfer_id));
+                        }
+                      }}
+                      title="Delete Transfer"
+                    >
+                      Delete
+                    </button>
+                    <button className="action-icon-btn" onClick={() => { setSelectedItem(r); setModalType('VIEW_DETAILS'); }} title="View Details">
+                      Details
+                    </button>
+                  </div>
+                )
+              }
+            ]}
+            data={transfers}
+            loading={loadingData}
+            searchPlaceholder="Search stock transfers by ID or target pharmacy..."
+          />
+        </div>
       )}
 
       {/* 9. STOCK ADJUSTMENTS */}
       {activeSection === 'adjustments' && (
         <SectionWorkspaceLayout
           title="Stock Adjustments"
-          heroIcon="⚖️"
+          heroIcon=""
           onSelectSection={onSelectSection}
           onAddNew={() => setModalType('REPORT_ADJUSTMENT')}
           addNewLabel="+ Report Stock Discrepancy"
           stats={[
-            { label: 'Audited Batches', value: batches.length, icon: '🏷️', tone: 'blue', change: 'Total batches' },
-            { label: 'Variance Reports', value: '0 Active', icon: '⚠️', tone: 'amber', change: 'Under review' },
-            { label: 'Audit Reconciliation', value: '100% Balanced', icon: '✅', tone: 'green', change: 'Physical matches ledger' },
-            { label: 'GMP Compliance', value: 'Verified', icon: '🛡️', tone: 'purple', change: 'SOP adherence' }
+            { label: 'Audited Batches', value: batches.length, icon: '', tone: 'blue', change: 'Total batches' },
+            { label: 'Variance Reports', value: '0 Active', icon: '', tone: 'amber', change: 'Under review' },
+            { label: 'Audit Reconciliation', value: '100% Balanced', icon: '', tone: 'green', change: 'Physical matches ledger' },
+            { label: 'GMP Compliance', value: 'Verified', icon: '', tone: 'purple', change: 'SOP adherence' }
           ]}
         >
           <DataTable
@@ -884,13 +993,13 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
       {activeSection === 'returns' && (
         <SectionWorkspaceLayout
           title="Returns Processing"
-          heroIcon="🔄"
+          heroIcon=""
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Total Returns', value: (Array.isArray(transfers) ? transfers : []).filter(t => t.status === 'DISPATCHED').length, icon: '🔄', tone: 'blue', change: 'Logged return flows' },
-            { label: 'Processed', value: '100%', icon: '✅', tone: 'green', change: 'Restocked or quarantined' },
-            { label: 'Damaged Units', value: '0', icon: '⚠️', tone: 'red', change: 'Zero reported' },
-            { label: 'Return Rate', value: '< 0.5%', icon: '🛡️', tone: 'purple', change: 'Within threshold' }
+            { label: 'Total Returns', value: (Array.isArray(transfers) ? transfers : []).filter(t => t.status === 'DISPATCHED').length, icon: '', tone: 'blue', change: 'Logged return flows' },
+            { label: 'Processed', value: '100%', icon: '', tone: 'green', change: 'Restocked or quarantined' },
+            { label: 'Damaged Units', value: '0', icon: '', tone: 'red', change: 'Zero reported' },
+            { label: 'Return Rate', value: '< 0.5%', icon: '', tone: 'purple', change: 'Within threshold' }
           ]}
         >
           <DataTable
@@ -916,13 +1025,13 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
       {activeSection === 'transactions' && (
         <SectionWorkspaceLayout
           title="Transaction History"
-          heroIcon="📑"
+          heroIcon=""
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Total Transfers Logged', value: transfers.length, icon: '📑', tone: 'blue', change: 'All stock movements' },
-            { label: 'Dispatched', value: transfers.filter(t => t.status === 'DISPATCHED').length, icon: '✅', tone: 'green', change: 'Delivered to pharmacy' },
-            { label: 'In Transit', value: transfers.filter(t => t.status === 'IN_TRANSIT').length, icon: '🚚', tone: 'purple', change: 'En route' },
-            { label: 'Pending', value: transfers.filter(t => t.status === 'PENDING').length, icon: '⏳', tone: 'amber', change: 'Awaiting dispatch' }
+            { label: 'Total Transfers Logged', value: transfers.length, icon: '', tone: 'blue', change: 'All stock movements' },
+            { label: 'Dispatched', value: transfers.filter(t => t.status === 'DISPATCHED').length, icon: '', tone: 'green', change: 'Delivered to pharmacy' },
+            { label: 'In Transit', value: transfers.filter(t => t.status === 'IN_TRANSIT').length, icon: '', tone: 'purple', change: 'En route' },
+            { label: 'Pending', value: transfers.filter(t => t.status === 'PENDING').length, icon: '', tone: 'amber', change: 'Awaiting dispatch' }
           ]}
         >
           <DataTable
@@ -948,13 +1057,13 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
       {activeSection === 'alerts' && (
         <SectionWorkspaceLayout
           title="Alerts"
-          heroIcon="🔔"
+          heroIcon=""
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Active Alerts', value: alerts.length, icon: '🔔', tone: 'red', change: 'Need attention' },
-            { label: 'Critical', value: alerts.filter(a => a.severity === 'CRITICAL' || a.severity === 'DANGER').length, icon: '🚨', tone: 'red', change: 'Immediate action' },
-            { label: 'Near Expiry', value: stats?.nearExpiryBatches || 0, icon: '⏳', tone: 'amber', change: 'FEFO threshold' },
-            { label: 'System Status', value: 'Operational', icon: '🛡️', tone: 'green', change: 'All services running' }
+            { label: 'Active Alerts', value: alerts.length, icon: '', tone: 'red', change: 'Need attention' },
+            { label: 'Critical', value: alerts.filter(a => a.severity === 'CRITICAL' || a.severity === 'DANGER').length, icon: '', tone: 'red', change: 'Immediate action' },
+            { label: 'Near Expiry', value: stats?.nearExpiryBatches || 0, icon: '', tone: 'amber', change: 'FEFO threshold' },
+            { label: 'System Status', value: 'Operational', icon: '', tone: 'green', change: 'All services running' }
           ]}
         >
           <DataTable
@@ -966,7 +1075,7 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
               { header: 'Reported Date', key: 'created_at', render: (r) => new Date(r.created_at).toLocaleDateString() },
               { header: 'Action', key: 'ack', render: (r) => (
                 <button className="action-icon-btn primary" onClick={() => handleAcknowledgeAlert(r._id)}>
-                  ✓ Acknowledge
+                  Acknowledge
                 </button>
               )}
             ]}
@@ -1150,7 +1259,7 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
                 >
                   {displayLocs.map(loc => (
                     <option key={loc._id || loc.location_id} value={loc.location_id || loc._id}>
-                      {loc.zone} &bull; {loc.rack_bin} {loc.cold_storage ? '❄️ (Cold Chain 2°C-8°C)' : ''}
+                      {loc.zone} &bull; {loc.rack_bin} {loc.cold_storage ? '(Cold Chain 2°C-8°C)' : ''}
                     </option>
                   ))}
                 </select>
@@ -1429,7 +1538,7 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
                 showToast('Manifest data copied to clipboard!', 'success');
               }}
             >
-              📋 Copy Raw Manifest Data
+              Copy Raw Manifest Data
             </button>
           </div>
           <EntityDetailsTable data={selectedManifest} title="Dispatch Manifest" />
@@ -1437,6 +1546,233 @@ export default function WarehouseStaffDashboard({ user, activeSection, showToast
             <button className="btn btn-primary" onClick={() => setModalType(null)}>Close Manifest</button>
           </div>
         </div>
+      </Modal>
+
+      {/* Create Stock Transfer Modal with Live FEFO Batch Allocation */}
+      <Modal isOpen={modalType === 'CREATE_TRANSFER'} onClose={() => setModalType(null)} title="Create Stock Transfer & Allocate Batches (FEFO)" maxWidth="780px">
+        <form onSubmit={handleCreateTransfer} className="modal-form-body">
+          {/* Auto-Generated Transfer Reference ID */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc', border: '1px solid #e2e8f0', padding: '10px 14px', borderRadius: '8px', marginBottom: '14px' }}>
+            <div>
+              <span style={{ fontSize: '11px', textTransform: 'uppercase', color: '#64748b', fontWeight: 700, letterSpacing: '0.05em' }}>Auto-Generated Transfer ID</span>
+              <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '15px', color: '#0284c7', marginTop: '2px' }}>
+                {transferForm.transfer_id || 'TRF-PENDING'}
+              </div>
+            </div>
+            <span style={{ fontSize: '11px', background: '#e0f2fe', color: '#0369a1', padding: '4px 10px', borderRadius: '9999px', fontWeight: 700 }}>
+              System Allocated
+            </span>
+          </div>
+
+          {/* Pending Supply Requests Selection (Only PENDING requests shown) */}
+          {(() => {
+            const pendingReqs = (Array.isArray(supplyRequests) ? supplyRequests : []).filter((req) => {
+              const s = (req.status || '').toUpperCase();
+              return ['PENDING', 'CREATED', 'PENDING_STOCK'].includes(s);
+            });
+
+            const selectedReq = pendingReqs.find(r => r.request_id === transferForm.supply_request || r._id === transferForm.supply_request);
+            const reqItems = selectedReq?.items || [];
+
+            let allAvailable = true;
+            let anyTransferable = false;
+
+            return (
+              <>
+                <div className="form-field">
+                  <label>Select Target Pending Supply Request *</label>
+                  <select
+                    value={transferForm.supply_request}
+                    onChange={(e) => setTransferForm({ ...transferForm, supply_request: e.target.value })}
+                    required
+                  >
+                    <option value="">-- Choose a Pending Supply Request from Pharmacy --</option>
+                    {pendingReqs.map((req) => (
+                      <option key={req._id || req.request_id} value={req.request_id || req._id}>
+                        {req.request_id} &bull; {req.pharmacy?.name || 'Branch'} ({req.items?.length || 0} line item(s)) &bull; [{req.status || 'PENDING'}]
+                      </option>
+                    ))}
+                  </select>
+                  <small style={{ color: '#64748b', marginTop: '3px' }}>
+                    Only open/pending branch replenishment requests are listed. Completed and dispatched requests are hidden.
+                  </small>
+                </div>
+
+                {pendingReqs.length === 0 && (
+                  <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '12px 14px', color: '#b45309', fontSize: '12px', marginBottom: '14px' }}>
+                    No pending pharmacy supply requests found. To create a transfer, wait for a branch to submit a replenishment request.
+                  </div>
+                )}
+
+                {/* Details of Selected Supply Request with Live Stock Feasibility */}
+                {selectedReq && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '14px', fontSize: '12px', marginBottom: '14px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
+                      <div>
+                        <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '13px' }}>
+                          Destination: {selectedReq.pharmacy?.name || 'Branch Pharmacy'}
+                        </div>
+                        <div style={{ color: '#64748b', fontSize: '11px', marginTop: '2px' }}>
+                          Address: {selectedReq.pharmacy?.address || 'Dispensary'} &bull; Branch ID: {selectedReq.pharmacy?.pharmacy_id || 'PHARM'}
+                        </div>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <span style={{ padding: '3px 8px', borderRadius: '4px', background: '#fef3c7', color: '#b45309', fontWeight: 700, fontSize: '11px' }}>
+                          STATUS: {selectedReq.status || 'PENDING'}
+                        </span>
+                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '3px' }}>
+                          Requested: {new Date(selectedReq.request_date).toLocaleDateString()}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div style={{ fontWeight: 700, color: '#1e293b', marginBottom: '8px', display: 'flex', justifyContent: 'space-between' }}>
+                        <span>Line Items &amp; Stock Transfer Allocation:</span>
+                        <span style={{ fontSize: '11.5px', color: '#64748b' }}>({reqItems.length} requested medicine(s))</span>
+                      </div>
+
+                      {reqItems.length === 0 ? (
+                        <div style={{ padding: '12px', textAlign: 'center', color: '#94a3b8', background: '#ffffff', borderRadius: '6px', border: '1px dashed #cbd5e1' }}>
+                          No line items attached to this supply request.
+                        </div>
+                      ) : (
+                        <div style={{ overflowX: 'auto' }}>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', background: '#ffffff', borderRadius: '6px', overflow: 'hidden', border: '1px solid #e2e8f0' }}>
+                            <thead>
+                              <tr style={{ background: '#f1f5f9', borderBottom: '1px solid #cbd5e1', color: '#334155', textAlign: 'left' }}>
+                                <th style={{ padding: '8px 10px' }}>Medicine Name</th>
+                                <th style={{ padding: '8px 10px', textAlign: 'right' }}>Requested</th>
+                                <th style={{ padding: '8px 10px', textAlign: 'right' }}>Warehouse Stock</th>
+                                <th style={{ padding: '8px 10px', textAlign: 'right' }}>Units to Transfer</th>
+                                <th style={{ padding: '8px 10px', textAlign: 'center' }}>Fulfillment Status</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {reqItems.map((it, idx) => {
+                                const med = it.medicine || (Array.isArray(medicines) ? medicines.find(m => m._id === it.medicine || m.medicine_id === it.medicine) : {}) || {};
+                                const medName = med.name || it.medicine_name || 'Pharmaceutical Item';
+                                const dosage = med.dosage || med.formulation ? `${med.dosage || ''} ${med.formulation || ''}`.trim() : '';
+
+                                const medIdStr = String(med._id || it.medicine || '');
+                                // Calculate unreserved warehouse stock
+                                const warehouseAvail = (Array.isArray(stocks) ? stocks : [])
+                                  .filter(s => {
+                                    const sMedId = String(s.batch?.medicine?._id || s.batch?.medicine || s.medicine?._id || s.medicine || '');
+                                    return sMedId && sMedId === medIdStr;
+                                  })
+                                  .reduce((sum, s) => sum + Math.max(0, (s.quantity_on_hand || 0) - (s.quantity_reserved || 0)), 0);
+
+                                const reqQty = Number(it.quantity_requested) || 0;
+                                const transferable = Math.min(warehouseAvail, reqQty);
+                                const shortfall = Math.max(0, reqQty - warehouseAvail);
+
+                                if (warehouseAvail < reqQty) allAvailable = false;
+                                if (transferable > 0) anyTransferable = true;
+
+                                let statusBadge = null;
+                                if (warehouseAvail >= reqQty) {
+                                  statusBadge = (
+                                    <span style={{ padding: '3px 8px', borderRadius: '4px', background: '#dcfce7', color: '#15803d', fontWeight: 600, fontSize: '11px' }}>
+                                      Full Stock ({transferable} units)
+                                    </span>
+                                  );
+                                } else if (warehouseAvail > 0) {
+                                  statusBadge = (
+                                    <span style={{ padding: '3px 8px', borderRadius: '4px', background: '#fef3c7', color: '#b45309', fontWeight: 600, fontSize: '11px' }}>
+                                      Partial ({transferable} now / {shortfall} backorder)
+                                    </span>
+                                  );
+                                } else {
+                                  statusBadge = (
+                                    <span style={{ padding: '3px 8px', borderRadius: '4px', background: '#fee2e2', color: '#b91c1c', fontWeight: 600, fontSize: '11px' }}>
+                                      Out of Stock ({reqQty} backorder)
+                                    </span>
+                                  );
+                                }
+
+                                return (
+                                  <tr key={it._id || idx} style={{ borderBottom: idx < reqItems.length - 1 ? '1px solid #f1f5f9' : 'none' }}>
+                                    <td style={{ padding: '8px 10px' }}>
+                                      <div style={{ fontWeight: 600, color: '#0f172a' }}>{medName}</div>
+                                      {dosage && <div style={{ fontSize: '11px', color: '#64748b' }}>{dosage}</div>}
+                                    </td>
+                                    <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 600, color: '#334155' }}>
+                                      {reqQty} units
+                                    </td>
+                                    <td style={{ padding: '8px 10px', textAlign: 'right', color: warehouseAvail > 0 ? '#0284c7' : '#dc2626', fontWeight: 600 }}>
+                                      {warehouseAvail} units
+                                    </td>
+                                    <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, color: transferable > 0 ? '#16a34a' : '#dc2626' }}>
+                                      {transferable} units
+                                    </td>
+                                    <td style={{ padding: '8px 10px', textAlign: 'center' }}>
+                                      {statusBadge}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Informative Status Banner for Out of Stock / Partial Fulfillment */}
+                    {reqItems.length > 0 && allAvailable && (
+                      <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#166534', padding: '10px 12px', borderRadius: '6px', fontSize: '11.5px' }}>
+                        <strong>100% Stock Available:</strong> All requested units will be allocated immediately using the FEFO algorithm (earliest-expiring active lots first).
+                      </div>
+                    )}
+                    {reqItems.length > 0 && !allAvailable && anyTransferable && (
+                      <div style={{ background: '#fffbeb', border: '1px solid #fde68a', color: '#b45309', padding: '10px 12px', borderRadius: '6px', fontSize: '11.5px' }}>
+                        <strong>Partial Fulfillment Notice:</strong> Some requested medicines have limited warehouse stock. Available units will be allocated now, and the remaining shortage will automatically remain on this supply request as a pending backorder.
+                      </div>
+                    )}
+                    {reqItems.length > 0 && !anyTransferable && (
+                      <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', padding: '10px 12px', borderRadius: '6px', fontSize: '11.5px' }}>
+                        <strong>Out of Stock:</strong> None of the requested items currently have available stock in the central warehouse. Inward goods must be received from suppliers before this request can be transferred.
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            );
+          })()}
+
+          <div className="form-field">
+            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 600 }}>
+              <input
+                type="checkbox"
+                checked={transferForm.auto_fefo !== false}
+                onChange={(e) => setTransferForm({ ...transferForm, auto_fefo: e.target.checked })}
+              />
+              <span>Automated FEFO Batch Allocation (First-Expired, First-Out)</span>
+            </label>
+            <small style={{ color: '#64748b', marginTop: '2px' }}>
+              Automatically scans active unreserved batches in warehouse inventory and allocates the earliest expiring lots.
+            </small>
+          </div>
+
+          <div className="form-field">
+            <label>Transfer Dispatch Notes / Route Instructions</label>
+            <input
+              type="text"
+              value={transferForm.notes || ''}
+              onChange={(e) => setTransferForm({ ...transferForm, notes: e.target.value })}
+              placeholder="e.g. Standard dispatch via logistics van; deliver to Branch dispensary"
+            />
+          </div>
+
+          <div className="modal-action-footer">
+            <button type="button" className="btn btn-secondary" onClick={() => setModalType(null)}>
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-primary" style={{ background: '#dc2626', borderColor: '#dc2626' }}>
+              Create &amp; Allocate Transfer
+            </button>
+          </div>
+        </form>
       </Modal>
     </div>
   );

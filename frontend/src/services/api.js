@@ -13,7 +13,7 @@ const apiClient = axios.create({
 // Interceptor to inject JWT Bearer token and x-pharmacy-id header automatically
 apiClient.interceptors.request.use((config) => {
   try {
-    const raw = localStorage.getItem('pharma_auth_session');
+    const raw = sessionStorage.getItem('pharma_auth_session') || localStorage.getItem('pharma_auth_session');
     if (raw) {
       const session = JSON.parse(raw);
       if (session.token && !config.headers.Authorization) {

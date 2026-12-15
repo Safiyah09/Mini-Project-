@@ -74,7 +74,7 @@ export default function WarehouseAdminDashboard({ user, activeSection, showToast
   });
   const [poForm, setPoForm] = useState({ supplier: '', expected_delivery: '', items: [{ medicine: '', quantity: 100, unit_price: 10 }] });
   const [pharmacyForm, setPharmacyForm] = useState({ pharmacy_id: '', name: '', address: '', contact: '', db_name: 'pharmacy' });
-  const [transferForm, setTransferForm] = useState({ pharmacy: '', supply_request: '', items: [{ medicine: '', requested_quantity: 50 }] });
+  const [transferForm, setTransferForm] = useState({ transfer_id: '', supply_request: '', auto_fefo: true, notes: '' });
   const [userForm, setUserForm] = useState({ name: '', username: '', email: '', password: 'Password@123', role_name: 'WAREHOUSE_ADMIN' });
 
   // Load KPI Stats
@@ -680,22 +680,29 @@ export default function WarehouseAdminDashboard({ user, activeSection, showToast
   };
 
   const handleOpenCreateTransfer = async (preselectedRequestId = '') => {
-    let reqs = supplyRequests;
-    if (!reqs || reqs.length === 0) {
-      try {
-        const res = await warehouseService.getSupplyRequests({ limit: 100 });
-        if (res?.success) {
-          reqs = res.data?.supplyRequests || (Array.isArray(res.data) ? res.data : []);
-          setSupplyRequests(reqs);
-        }
-      } catch (e) {
-        console.error('Error fetching supply requests:', e);
+    try {
+      const [srRes, stRes, medRes] = await Promise.all([
+        warehouseService.getSupplyRequests({ limit: 100 }),
+        warehouseService.getStocks({ limit: 200 }),
+        warehouseService.getMedicines({ limit: 200 })
+      ]);
+      if (srRes?.success) {
+        setSupplyRequests(srRes.data?.supplyRequests || (Array.isArray(srRes.data) ? srRes.data : []));
       }
+      if (stRes?.success) {
+        setStocks(stRes.data?.stocks || (Array.isArray(stRes.data) ? stRes.data : []));
+      }
+      if (medRes?.success) {
+        setMedicines(medRes.data?.medicines || (Array.isArray(medRes.data) ? medRes.data : []));
+      }
+    } catch (e) {
+      console.error('Error refreshing data for transfer modal:', e);
     }
 
-    const initialReq = preselectedRequestId || reqs?.[0]?.request_id || reqs?.[0]?._id || '';
+    const autoId = 'TRF-' + Math.floor(100000 + Math.random() * 900000);
     setTransferForm({
-      supply_request: initialReq,
+      transfer_id: autoId,
+      supply_request: preselectedRequestId || '',
       auto_fefo: true,
       notes: ''
     });
@@ -706,11 +713,12 @@ export default function WarehouseAdminDashboard({ user, activeSection, showToast
     e.preventDefault();
     try {
       if (!transferForm.supply_request) {
-        showToast('Please select a target Pharmacy Supply Request', 'error');
+        showToast('Please select a pending Pharmacy Supply Request to transfer', 'error');
         return;
       }
 
       const payload = {
+        transfer_id: transferForm.transfer_id || ('TRF-' + Math.floor(100000 + Math.random() * 900000)),
         supply_request: transferForm.supply_request,
         notes: transferForm.notes || 'Warehouse FEFO stock transfer',
         auto_fefo: transferForm.auto_fefo !== false
@@ -718,9 +726,9 @@ export default function WarehouseAdminDashboard({ user, activeSection, showToast
 
       const res = await warehouseService.createTransfer(payload);
       if (res.success) {
-        showToast('Stock transfer created & batches allocated via FEFO successfully!', 'success');
+        showToast(`Stock transfer ${payload.transfer_id} created & batches allocated via FEFO successfully!`, 'success');
         setModalType(null);
-        setTransferForm({ supply_request: '', auto_fefo: true, notes: '' });
+        setTransferForm({ transfer_id: '', supply_request: '', auto_fefo: true, notes: '' });
         loadSectionData();
       } else {
         showToast(res.message || 'Failed to create stock transfer', 'error');
@@ -885,6 +893,7 @@ const handleAddStaff = async (e) => {
             { header: 'Category', key: 'category' },
             { header: 'Dosage / Form', key: 'dosage', render: (r) => `${r.dosage} (${r.formulation})` },
             { header: 'Manufacturer', key: 'manufacturer' },
+            { header: 'Unit Price (₹)', key: 'unit_price', render: (r) => <strong style={{ color: '#047857' }}>₹{r.unit_price ? Number(r.unit_price).toFixed(2) : '30.00'}</strong> },
             { header: 'Status', key: 'isActive', render: (r) => <span className={`status-pill ${r.isActive ? 'active' : 'inactive'}`}>{r.isActive ? 'ACTIVE' : 'INACTIVE'}</span> },
             {
               header: 'Actions',
@@ -1367,72 +1376,34 @@ const handleAddStaff = async (e) => {
         />
       )}
 
-      {/* 10. STOCK TRANSFERS */}
+      {/* 10. STOCK TRANSFER DISPATCH DESK (First Image View for Admin) */}
       {activeSection === 'transfers' && (
-        <SectionWorkspaceLayout
-          title="Stock Transfers"
-          heroIcon="🚚"
-          onAddNew={handleOpenCreateTransfer}
-          addNewLabel="+ Create Stock Transfer"
-          onSelectSection={onSelectSection}
-          stats={[
-            { label: 'Total Stock Transfers', value: transfers.length, icon: '🚚', tone: 'blue', change: 'Warehouse to pharmacy' },
-            { label: 'In-Transit Shipments', value: transfers.filter(t => t.status === 'DISPATCHED').length, icon: '🛣️', tone: 'amber', change: 'On delivery route' },
-            { label: 'Delivered / Completed', value: transfers.filter(t => t.status === 'DELIVERED' || t.status === 'RECEIVED').length, icon: '✅', tone: 'green', change: 'Receipt verified by branch' },
-            { label: 'Batch Lots Moving', value: transfers.reduce((acc, t) => acc + (t.items?.length || 0), 0), icon: '🏷️', tone: 'purple', change: 'FEFO trackable lots' }
-          ]}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-              <h3 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--navy-dark)', margin: 0 }}>Stock Transfers</h3>
-              <button className="action-add-btn" onClick={() => handleOpenCreateTransfer()}>
-                + Create Stock Transfer
-              </button>
-            </div>
-            <DataTable
+        <DataTable
           columns={[
             { header: 'Transfer ID', key: 'transfer_id', render: (r) => <strong>{r.transfer_id}</strong> },
-            { header: 'Target Pharmacy', key: 'pharmacy', render: (r) => r.pharmacy?.name || 'Branch' },
+            { header: 'Destination', key: 'pharmacy', render: (r) => r.pharmacy?.name || 'Branch' },
             { header: 'Transfer Date', key: 'transfer_date', render: (r) => new Date(r.transfer_date).toLocaleDateString() },
-            { header: 'Allocated Lots', key: 'items', render: (r) => `${r.items?.length || 0} batch lot(s)` },
             { header: 'Status', key: 'status', render: (r) => <span className={`status-pill ${String(r.status || '').toLowerCase()}`}>{r.status}</span> },
             {
               header: 'Actions',
               key: 'actions',
               render: (r) => (
-                <div className="table-actions">
-                  {['PENDING', 'PREPARED'].includes(r.status) && (
+                <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                  {['ALLOCATED', 'PENDING', 'PREPARED', 'RESERVED'].includes(r.status) && (
                     <button className="action-icon-btn primary" onClick={() => handleDispatchTransfer(r._id)}>
-                      🚚 Dispatch Shipment
+                      Record Dispatch
                     </button>
                   )}
                   {r.status === 'DISPATCHED' && (
-                    <button className="action-icon-btn" onClick={() => warehouseService.notifyPharmacyTransfer(r._id).then(() => showToast('Dispatch notification broadcasted!', 'success'))}>
-                      🔔 Re-Notify Branch
-                    </button>
+                    <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 600 }}>Dispatched ✔</span>
                   )}
                   <button
                     className="action-icon-btn"
                     onClick={() => handleViewManifest(r)}
-                    title="View Inward Dispatch Manifest JSON"
+                    title="View Dispatch Manifest JSON"
                     style={{ background: '#f8fafc', borderColor: '#cbd5e1' }}
                   >
-                    📄 Manifest JSON
-                  </button>
-                  <button
-                    className="action-icon-btn danger"
-                    onClick={() => {
-                      if (window.confirm('Delete transfer record ' + r.transfer_id + '?')) {
-                        showToast('Transfer ' + r.transfer_id + ' deleted', 'info');
-                        setTransfers(prev => prev.filter(t => t._id !== r._id && t.transfer_id !== r.transfer_id));
-                      }
-                    }}
-                    title="Delete Transfer"
-                  >
-                    🗑️ Delete
-                  </button>
-                  <button className="action-icon-btn" onClick={() => { setSelectedItem(r); setModalType('VIEW_DETAILS'); }} title="View Details">
-                    Details
+                    📄 Manifest
                   </button>
                 </div>
               )
@@ -1440,10 +1411,8 @@ const handleAddStaff = async (e) => {
           ]}
           data={transfers}
           loading={loadingData}
-          searchPlaceholder="Search stock transfers by ID or target pharmacy..."
+          searchPlaceholder="Search transfers ready for dispatch..."
         />
-          </div>
-        </SectionWorkspaceLayout>
       )}
 
       {/* 11. RETURNS MANAGEMENT */}
@@ -2344,53 +2313,196 @@ const handleAddStaff = async (e) => {
       </Modal>
 
       {/* Create Stock Transfer Modal */}
-      <Modal isOpen={modalType === 'CREATE_TRANSFER'} onClose={() => setModalType(null)} title="Create Stock Transfer & Allocate Batches (FEFO)">
+      <Modal isOpen={modalType === 'CREATE_TRANSFER'} onClose={() => setModalType(null)} title="Create Stock Transfer & Allocate Batches (FEFO)" maxWidth="780px">
         <form onSubmit={handleCreateTransfer} className="modal-form-body">
-          <div className="form-field">
-            <label>Target Pharmacy Supply Request *</label>
-            <select
-              value={transferForm.supply_request}
-              onChange={(e) => setTransferForm({ ...transferForm, supply_request: e.target.value })}
-              required
-            >
-              <option value="">-- Select Pharmacy Supply Request --</option>
-              {supplyRequests.map((req) => (
-                <option key={req._id || req.request_id} value={req.request_id || req._id}>
-                  {req.request_id} &bull; {req.pharmacy?.name || 'Branch'} ({req.items?.length || 0} items) &bull; [{req.status}]
-                </option>
-              ))}
-            </select>
+          {/* Auto-Generated Transfer Reference ID */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc', border: '1px solid #e2e8f0', padding: '10px 14px', borderRadius: '8px', marginBottom: '14px' }}>
+            <div>
+              <span style={{ fontSize: '11px', textTransform: 'uppercase', color: '#64748b', fontWeight: 700, letterSpacing: '0.05em' }}>Auto-Generated Transfer ID</span>
+              <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '15px', color: '#0284c7', marginTop: '2px' }}>
+                {transferForm.transfer_id || 'TRF-PENDING'}
+              </div>
+            </div>
+            <span style={{ fontSize: '11px', background: '#e0f2fe', color: '#0369a1', padding: '4px 10px', borderRadius: '9999px', fontWeight: 700 }}>
+              ⚡ System Allocated
+            </span>
           </div>
 
-          {/* Details of Selected Supply Request */}
+          {/* Pending Supply Requests Selection (Only PENDING requests shown) */}
           {(() => {
-            const selectedReq = supplyRequests.find(r => r.request_id === transferForm.supply_request || r._id === transferForm.supply_request);
-            if (!selectedReq) return null;
+            const pendingReqs = (Array.isArray(supplyRequests) ? supplyRequests : []).filter((req) => {
+              const s = (req.status || '').toUpperCase();
+              return ['PENDING', 'CREATED', 'PENDING_STOCK'].includes(s);
+            });
+
+            const selectedReq = pendingReqs.find(r => r.request_id === transferForm.supply_request || r._id === transferForm.supply_request);
+            const reqItems = selectedReq?.items || [];
+
+            let allAvailable = true;
+            let anyTransferable = false;
+
             return (
-              <div style={{ background: '#f8fafc', border: '1px solid #e8edf2', borderRadius: '8px', padding: '12px 14px', fontSize: '12px' }}>
-                <div style={{ fontWeight: 700, color: '#18212f', marginBottom: '6px' }}>
-                  Destination: {selectedReq.pharmacy?.name || 'Branch'}
+              <>
+                <div className="form-field">
+                  <label>Select Target Pending Supply Request *</label>
+                  <select
+                    value={transferForm.supply_request}
+                    onChange={(e) => setTransferForm({ ...transferForm, supply_request: e.target.value })}
+                    required
+                  >
+                    <option value="">-- Choose a Pending Supply Request from Pharmacy --</option>
+                    {pendingReqs.map((req) => (
+                      <option key={req._id || req.request_id} value={req.request_id || req._id}>
+                        {req.request_id} &bull; {req.pharmacy?.name || 'Branch'} ({req.items?.length || 0} line item(s)) &bull; [{req.status || 'PENDING'}]
+                      </option>
+                    ))}
+                  </select>
+                  <small style={{ color: '#64748b', marginTop: '3px' }}>
+                    Only open/pending branch replenishment requests are listed. Completed and dispatched requests are hidden.
+                  </small>
                 </div>
-                <div style={{ color: '#64748b', marginBottom: '8px', fontSize: '11px' }}>
-                  Address: {selectedReq.pharmacy?.address || 'Dispensary'} | Requested Date: {new Date(selectedReq.request_date).toLocaleDateString()}
-                </div>
-                <div style={{ fontWeight: 600, color: '#334155', marginBottom: '4px' }}>Requested Line Items:</div>
-                <ul style={{ margin: 0, paddingLeft: '18px', color: '#475569' }}>
-                  {(selectedReq.items || []).map((it, idx) => (
-                    <li key={idx}>
-                      <strong>{it.medicine?.name || 'Medicine'}</strong> ({it.medicine?.dosage || ''}) &mdash; {it.quantity_requested} units
-                    </li>
-                  ))}
-                </ul>
-              </div>
+
+                {pendingReqs.length === 0 && (
+                  <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '12px 14px', color: '#b45309', fontSize: '12px', marginBottom: '14px' }}>
+                    ℹ️ No pending pharmacy supply requests found. To create a transfer, wait for a branch to submit a replenishment request, or use the <strong>Fulfill Request</strong> shortcut from the Supply Requests desk.
+                  </div>
+                )}
+
+                {/* Details of Selected Supply Request with Live Stock Feasibility */}
+                {selectedReq && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '14px', fontSize: '12px', marginBottom: '14px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
+                      <div>
+                        <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '13px' }}>
+                          📍 Destination: {selectedReq.pharmacy?.name || 'Branch Pharmacy'}
+                        </div>
+                        <div style={{ color: '#64748b', fontSize: '11px', marginTop: '2px' }}>
+                          Address: {selectedReq.pharmacy?.address || 'Dispensary'} &bull; Branch ID: {selectedReq.pharmacy?.pharmacy_id || 'PHARM'}
+                        </div>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <span style={{ padding: '3px 8px', borderRadius: '4px', background: '#fef3c7', color: '#b45309', fontWeight: 700, fontSize: '11px' }}>
+                          STATUS: {selectedReq.status || 'PENDING'}
+                        </span>
+                        <div style={{ fontSize: '11px', color: '#64748b', marginTop: '3px' }}>
+                          Requested: {new Date(selectedReq.request_date).toLocaleDateString()}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div style={{ fontWeight: 700, color: '#1e293b', marginBottom: '8px', display: 'flex', justifyContent: 'space-between' }}>
+                        <span>📦 Line Items &amp; Stock Transfer Allocation:</span>
+                        <span style={{ fontSize: '11.5px', color: '#64748b' }}>({reqItems.length} requested medicine(s))</span>
+                      </div>
+
+                      {reqItems.length === 0 ? (
+                        <div style={{ padding: '12px', textAlign: 'center', color: '#94a3b8', background: '#ffffff', borderRadius: '6px', border: '1px dashed #cbd5e1' }}>
+                          No line items attached to this supply request.
+                        </div>
+                      ) : (
+                        <div style={{ overflowX: 'auto' }}>
+                          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', background: '#ffffff', borderRadius: '6px', overflow: 'hidden', border: '1px solid #e2e8f0' }}>
+                            <thead>
+                              <tr style={{ background: '#f1f5f9', borderBottom: '1px solid #cbd5e1', color: '#334155', textAlign: 'left' }}>
+                                <th style={{ padding: '8px 10px' }}>Medicine Name</th>
+                                <th style={{ padding: '8px 10px', textAlign: 'right' }}>Requested</th>
+                                <th style={{ padding: '8px 10px', textAlign: 'right' }}>Warehouse Stock</th>
+                                <th style={{ padding: '8px 10px', textAlign: 'right' }}>Units to Transfer</th>
+                                <th style={{ padding: '8px 10px', textAlign: 'center' }}>Fulfillment Status</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {reqItems.map((it, idx) => {
+                                const med = it.medicine || medicines.find(m => m._id === it.medicine || m.medicine_id === it.medicine) || {};
+                                const medName = med.name || it.medicine_name || 'Pharmaceutical Item';
+                                const dosage = med.dosage || med.formulation ? `${med.dosage || ''} ${med.formulation || ''}`.trim() : '';
+
+                                const medIdStr = String(med._id || it.medicine || '');
+                                // Calculate unreserved warehouse stock
+                                const warehouseAvail = stocks
+                                  .filter(s => {
+                                    const sMedId = String(s.batch?.medicine?._id || s.batch?.medicine || s.medicine?._id || s.medicine || '');
+                                    return sMedId && sMedId === medIdStr;
+                                  })
+                                  .reduce((sum, s) => sum + Math.max(0, (s.quantity_on_hand || 0) - (s.quantity_reserved || 0)), 0);
+
+                                const reqQty = Number(it.quantity_requested) || 0;
+                                const transferable = Math.min(warehouseAvail, reqQty);
+                                const shortfall = Math.max(0, reqQty - warehouseAvail);
+
+                                if (warehouseAvail < reqQty) allAvailable = false;
+                                if (transferable > 0) anyTransferable = true;
+
+                                let statusBadge = null;
+                                if (warehouseAvail >= reqQty) {
+                                  statusBadge = (
+                                    <span style={{ padding: '3px 8px', borderRadius: '4px', background: '#dcfce7', color: '#15803d', fontWeight: 600, fontSize: '11px' }}>
+                                      ✓ Full Stock ({transferable} units)
+                                    </span>
+                                  );
+                                } else if (warehouseAvail > 0) {
+                                  statusBadge = (
+                                    <span style={{ padding: '3px 8px', borderRadius: '4px', background: '#fef3c7', color: '#b45309', fontWeight: 600, fontSize: '11px' }}>
+                                      ⚠️ Partial ({transferable} now / {shortfall} backorder)
+                                    </span>
+                                  );
+                                } else {
+                                  statusBadge = (
+                                    <span style={{ padding: '3px 8px', borderRadius: '4px', background: '#fee2e2', color: '#b91c1c', fontWeight: 600, fontSize: '11px' }}>
+                                      ❌ Out of Stock ({reqQty} backorder)
+                                    </span>
+                                  );
+                                }
+
+                                return (
+                                  <tr key={it._id || idx} style={{ borderBottom: idx < reqItems.length - 1 ? '1px solid #f1f5f9' : 'none' }}>
+                                    <td style={{ padding: '8px 10px' }}>
+                                      <div style={{ fontWeight: 600, color: '#0f172a' }}>{medName}</div>
+                                      {dosage && <div style={{ fontSize: '11px', color: '#64748b' }}>{dosage}</div>}
+                                    </td>
+                                    <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 600, color: '#334155' }}>
+                                      {reqQty} units
+                                    </td>
+                                    <td style={{ padding: '8px 10px', textAlign: 'right', color: warehouseAvail > 0 ? '#0284c7' : '#dc2626', fontWeight: 600 }}>
+                                      {warehouseAvail} units
+                                    </td>
+                                    <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, color: transferable > 0 ? '#16a34a' : '#dc2626' }}>
+                                      {transferable} units
+                                    </td>
+                                    <td style={{ padding: '8px 10px', textAlign: 'center' }}>
+                                      {statusBadge}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Informative Status Banner for Out of Stock / Partial Fulfillment */}
+                    {reqItems.length > 0 && allAvailable && (
+                      <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#166534', padding: '10px 12px', borderRadius: '6px', fontSize: '11.5px' }}>
+                        ✅ <strong>100% Stock Available:</strong> All requested units will be allocated immediately using the FEFO algorithm (earliest-expiring active lots first).
+                      </div>
+                    )}
+                    {reqItems.length > 0 && !allAvailable && anyTransferable && (
+                      <div style={{ background: '#fffbeb', border: '1px solid #fde68a', color: '#b45309', padding: '10px 12px', borderRadius: '6px', fontSize: '11.5px' }}>
+                        ⚠️ <strong>Partial Fulfillment Notice:</strong> Some requested medicines have limited warehouse stock. Available units will be allocated now, and the remaining shortage will automatically remain on this supply request as a pending backorder.
+                      </div>
+                    )}
+                    {reqItems.length > 0 && !anyTransferable && (
+                      <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', padding: '10px 12px', borderRadius: '6px', fontSize: '11.5px' }}>
+                        ❌ <strong>Out of Stock:</strong> None of the requested items currently have available stock in the central warehouse. Inward goods must be received from suppliers before this request can be transferred.
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
             );
           })()}
-
-          {supplyRequests.length === 0 && (
-            <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '10px 14px', color: '#b45309', fontSize: '11px' }}>
-              ℹ️ No open pharmacy supply requests found. To create a transfer, ensure a branch pharmacy has submitted a replenishment request, or check the <strong>Supply Requests</strong> tab.
-            </div>
-          )}
 
           <div className="form-field">
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 600 }}>
@@ -2418,7 +2530,9 @@ const handleAddStaff = async (e) => {
 
           <div className="modal-action-footer">
             <button type="button" className="btn btn-secondary" onClick={() => setModalType(null)}>Cancel</button>
-            <button type="submit" className="btn btn-primary">Create &amp; Allocate Transfer</button>
+            <button type="submit" className="btn btn-primary" disabled={!transferForm.supply_request}>
+              Create &amp; Allocate Transfer
+            </button>
           </div>
         </form>
       </Modal>

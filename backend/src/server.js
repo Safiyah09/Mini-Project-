@@ -22,6 +22,17 @@ async function startServer() {
       console.log('================================================================');
     });
 
+    server.on('error', (err) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(`\n❌ ERROR: Port ${env.PORT} is already in use by another running process.`);
+        console.error(`💡 Free up port ${env.PORT} in PowerShell using:`);
+        console.error(`   Stop-Process -Id (Get-NetTCPConnection -LocalPort ${env.PORT}).OwningProcess -Force\n`);
+      } else {
+        console.error('Server error:', err.message);
+      }
+      process.exit(1);
+    });
+
     // 3. Also listen on port 3000 if PORT is 5000 (allows seamless access on either port)
     if (env.PORT !== 3000) {
       try {
@@ -30,9 +41,9 @@ async function startServer() {
         });
         secondaryServer.on('error', (err) => {
           if (err.code === 'EADDRINUSE') {
-            console.log(`[Server] Port 3000 is occupied by another process; primary server on ${env.PORT} active.`);
+            console.log(`[Server] Note: Port 3000 is occupied; primary server active on port ${env.PORT}.`);
           } else {
-            console.warn(`[Server] Secondary port 3000 warning:`, err.message);
+            console.warn(`[Server] Secondary port 3000 notice:`, err.message);
           }
         });
       } catch (e) {

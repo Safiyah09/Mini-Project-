@@ -9,8 +9,8 @@ router.use(authenticateWarehouse);
 
 router.get('/', medicineController.getAllMedicines);
 router.get('/:id', medicineController.getMedicineById);
-router.post('/', authorizeRoles('WAREHOUSE_ADMIN', 'PROCUREMENT_OFFICER'), medicineController.createMedicine);
-router.put('/:id', authorizeRoles('WAREHOUSE_ADMIN', 'PROCUREMENT_OFFICER'), medicineController.updateMedicine);
-router.delete('/:id', authorizeRoles('WAREHOUSE_ADMIN'), medicineController.deleteMedicine);
+router.post('/', authorizeRoles('WAREHOUSE_ADMIN', 'PROCUREMENT_OFFICER', 'INVENTORY_MANAGER'), medicineController.createMedicine);
+router.put('/:id', authorizeRoles('WAREHOUSE_ADMIN', 'PROCUREMENT_OFFICER', 'INVENTORY_MANAGER'), medicineController.updateMedicine);
+router.delete('/:id', authorizeRoles('WAREHOUSE_ADMIN', 'INVENTORY_MANAGER'), medicineController.deleteMedicine);
 
 module.exports = router;

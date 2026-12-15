@@ -10,10 +10,10 @@ export default function App() {
   const [toasts, setToasts] = useState([]);
   const [session, setSession] = useState(null);
 
-  // Load existing session on mount
+  // Load existing session on mount (prefer per-tab sessionStorage so multiple tabs don't collide)
   useEffect(() => {
     try {
-      const stored = localStorage.getItem('pharma_auth_session');
+      const stored = sessionStorage.getItem('pharma_auth_session') || localStorage.getItem('pharma_auth_session');
       if (stored) {
         setSession(JSON.parse(stored));
       }
@@ -33,11 +33,13 @@ export default function App() {
 
   const handleAuthSuccess = (sessionData) => {
     setSession(sessionData);
+    sessionStorage.setItem('pharma_auth_session', JSON.stringify(sessionData));
     localStorage.setItem('pharma_auth_session', JSON.stringify(sessionData));
   };
 
   const handleLogout = () => {
     setSession(null);
+    sessionStorage.removeItem('pharma_auth_session');
     localStorage.removeItem('pharma_auth_session');
     showToast('You have been logged out successfully.', 'info');
   };

@@ -76,7 +76,7 @@ const getMedicineById = async (req, res, next) => {
  */
 const createMedicine = async (req, res, next) => {
   try {
-    const { medicine_id, name, manufacturer, category, dosage, formulation } = req.body;
+    const { medicine_id, name, manufacturer, category, dosage, formulation, unit_price } = req.body;
 
     if (!name || !manufacturer || !category || !dosage || !formulation) {
       throw ApiError.badRequest('name, manufacturer, category, dosage, and formulation are required.');
@@ -90,7 +90,8 @@ const createMedicine = async (req, res, next) => {
       manufacturer,
       category,
       dosage,
-      formulation
+      formulation,
+      unit_price: unit_price !== undefined && unit_price !== null && unit_price !== '' ? Number(unit_price) : 30
     });
 
     return ApiResponse.created(res, medicine, 'Medicine created successfully');

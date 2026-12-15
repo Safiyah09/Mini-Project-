@@ -87,13 +87,11 @@ const getAllReceipts = async (req, res, next) => {
  */
 const confirmStockReceipt = async (req, res, next) => {
   try {
-    const { supply_request, transfer_id, items, receipt_id, notes } = req.body;
+    const { supply_request, transfer_id, receipt_id, notes } = req.body;
+    let items = req.body.items;
 
     if (!transfer_id) {
       throw ApiError.badRequest('transfer_id (External Warehouse Transfer ID) is required.');
-    }
-    if (!items || !Array.isArray(items) || items.length === 0) {
-      throw ApiError.badRequest('items array is required with received lot details.');
     }
 
     // 1. Prevent duplicate processing of the same warehouse transfer
@@ -121,6 +119,24 @@ const confirmStockReceipt = async (req, res, next) => {
       manifest = await lookupWarehouseTransferManifest(transfer_id);
     } catch (mErr) {
       console.warn(`[Receipt] Manifest lookup note: ${mErr.message}`);
+    }
+
+    // Auto-populate items from warehouse transfer manifest if not explicitly provided
+    if ((!items || !Array.isArray(items) || items.length === 0) && manifest && Array.isArray(manifest.items) && manifest.items.length > 0) {
+      items = manifest.items.map((mi) => ({
+        medicine_id: mi.medicine_id,
+        medicine_name: mi.medicine_name,
+        batch_number: mi.batch_number,
+        quantity_received: mi.quantity_dispatched,
+        manufacturing_date: mi.manufacturing_date,
+        expiry_date: mi.expiry_date,
+        unit_price: mi.unit_cost || 0,
+        quality_status: 'ACCEPTED'
+      }));
+    }
+
+    if (!items || !Array.isArray(items) || items.length === 0) {
+      throw ApiError.badRequest('items array is required with received lot details or a valid transfer manifest.');
     }
 
     const createdReceiptItems = [];

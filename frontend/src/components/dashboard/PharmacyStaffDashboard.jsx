@@ -281,7 +281,12 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
     e.preventDefault();
     try {
       const payload = {
-        items: [{ medicine_id: reqForm.medicine_id, requested_quantity: parseInt(reqForm.requested_quantity, 10) }],
+        items: [{
+          medicine: reqForm.medicine_id,
+          medicine_id: reqForm.medicine_id,
+          quantity_requested: parseInt(reqForm.requested_quantity, 10),
+          requested_quantity: parseInt(reqForm.requested_quantity, 10)
+        }],
         priority: reqForm.priority,
         notes: reqForm.notes
       };
@@ -289,11 +294,30 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
       if (res.success) {
         showToast(`Supply request ${res.data.request_id} created! Transmit it to Central Warehouse.`, 'success');
         setModalType(null);
+        setReqForm({ medicine_id: '', requested_quantity: 100, priority: 'NORMAL', notes: 'Routine shelf replenishment' });
         loadSectionData();
         fetchStats();
       }
     } catch (err) {
       showToast(err.response?.data?.message || err.message, 'error');
+    }
+  };
+
+  const [transmittingId, setTransmittingId] = useState(null);
+
+  const handleTransmitRequest = async (r) => {
+    try {
+      setTransmittingId(r._id);
+      const res = await pharmacyService.transmitSupplyRequest(r._id, pharmacyId);
+      if (res.success) {
+        showToast(`Requisition '${r.request_id}' successfully transmitted to Central Warehouse!`, 'success');
+        loadSectionData();
+        fetchStats();
+      }
+    } catch (err) {
+      showToast(err.response?.data?.message || err.message || 'Failed to transmit supply request', 'error');
+    } finally {
+      setTransmittingId(null);
     }
   };
 
@@ -407,13 +431,18 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
             batch_number: inwardForm.batch_number.trim().toUpperCase(),
             quantity_received: parseInt(inwardForm.quantity_received, 10) || 100,
             manufacturing_date: inwardForm.manufacturing_date,
-            expiry_date: inwardForm.expiry_date
+            expiry_date: inwardForm.expiry_date,
+            quality_status: inwardForm.quality_status || 'ACCEPTED'
           }
         ]
       };
       const res = await pharmacyService.confirmStockReceipt(payload, pharmacyId);
       if (res.success) {
-        showToast(`Inward stock received! ${inwardForm.quantity_received} units of '${selectedMed?.name || 'medicine'}' (Batch ${inwardForm.batch_number}) shelved!`, 'success');
+        if (inwardForm.quality_status === 'REJECTED') {
+          showToast(`Inward stock rejected & quarantined: ${inwardForm.quantity_received} units of '${selectedMed?.name || 'medicine'}'!`, 'warning');
+        } else {
+          showToast(`Inward stock verified & accepted! ${inwardForm.quantity_received} units of '${selectedMed?.name || 'medicine'}' (Batch ${inwardForm.batch_number}) shelved!`, 'success');
+        }
         setModalType(null);
         loadSectionData();
         fetchStats();
@@ -537,14 +566,14 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
       {activeSection === 'medicine_search' && (
         <SectionWorkspaceLayout
           title="Medicine Search"
-          heroIcon="🔍"
+          heroIcon=""
           systemType="PHARMACY"
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Available Medicines', value: medicines.length, icon: '💊', tone: 'blue', change: 'Formulary lookup' },
-            { label: 'Shelf Categories', value: new Set(medicines.map(m => m.category)).size || 4, icon: '🏷️', tone: 'purple', change: 'Categories' },
-            { label: 'In Stock SKUs', value: stocks.filter(s => s.stock_status === 'IN_STOCK').length, icon: '✅', tone: 'green', change: 'Immediate dispensing' },
-            { label: 'Low Stock SKUs', value: stats?.lowStockMedicines || 0, icon: '⚠️', tone: 'red', change: 'Reorder suggested' }
+            { label: 'Available Medicines', value: medicines.length, icon: '', tone: 'blue', change: 'Formulary lookup' },
+            { label: 'Shelf Categories', value: new Set(medicines.map(m => m.category)).size || 4, icon: '', tone: 'purple', change: 'Categories' },
+            { label: 'In Stock SKUs', value: stocks.filter(s => s.stock_status === 'IN_STOCK').length, icon: '', tone: 'green', change: 'Immediate dispensing' },
+            { label: 'Low Stock SKUs', value: stats?.lowStockMedicines || 0, icon: '', tone: 'red', change: 'Reorder suggested' }
           ]}
         >
           <DataTable
@@ -554,6 +583,7 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
             { header: 'Category', key: 'category' },
             { header: 'Dosage / Formulation', key: 'dosage', render: (r) => `${r.dosage} (${r.formulation})` },
             { header: 'Manufacturer', key: 'manufacturer' },
+            { header: 'Unit Price (₹)', key: 'unit_price', render: (r) => <strong style={{ color: '#047857' }}>₹{r.unit_price ? Number(r.unit_price).toFixed(2) : '30.00'}</strong> },
             { header: 'Availability', key: 'isActive', render: () => <span className="status-pill active">AVAILABLE</span> }
           ]}
           data={medicines}
@@ -567,16 +597,16 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
       {activeSection === 'inventory' && (
         <SectionWorkspaceLayout
           title="Pharmacy Inventory"
-          heroIcon="📦"
+          heroIcon=""
           systemType="PHARMACY"
           onSelectSection={onSelectSection}
           onAddNew={() => handleOpenAdjustStock()}
           addNewLabel="+ Adjust Shelf Stock"
           stats={[
-            { label: 'Shelf Stock Units', value: stocks.reduce((acc, s) => acc + (s.quantity_on_hand || 0), 0).toLocaleString(), icon: '📦', tone: 'blue', change: 'Physical units' },
-            { label: 'Low Stock SKUs', value: stocks.filter(s => s.stock_status === 'LOW_STOCK').length, icon: '⚠️', tone: 'red', change: 'Below safety reorder' },
-            { label: 'In Stock SKUs', value: stocks.filter(s => s.stock_status === 'IN_STOCK').length, icon: '✅', tone: 'green', change: 'Available' },
-            { label: 'Dispensary Status', value: 'Ready', icon: '🏥', tone: 'purple', change: 'Dispensary active' }
+            { label: 'Shelf Stock Units', value: stocks.reduce((acc, s) => acc + (s.quantity_on_hand || 0), 0).toLocaleString(), icon: '', tone: 'blue', change: 'Physical units' },
+            { label: 'Low Stock SKUs', value: stocks.filter(s => s.stock_status === 'LOW_STOCK').length, icon: '', tone: 'red', change: 'Below safety reorder' },
+            { label: 'In Stock SKUs', value: stocks.filter(s => s.stock_status === 'IN_STOCK').length, icon: '', tone: 'green', change: 'Available' },
+            { label: 'Dispensary Status', value: 'Ready', icon: '', tone: 'purple', change: 'Dispensary active' }
           ]}
         >
           <DataTable
@@ -620,16 +650,16 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
       {activeSection === 'batches' && (
         <SectionWorkspaceLayout
           title="Batch Management"
-          heroIcon="🏷️"
+          heroIcon=""
           systemType="PHARMACY"
           onSelectSection={onSelectSection}
           onAddNew={handleOpenRecordBatch}
           addNewLabel="+ Record Received Batch"
           stats={[
-            { label: 'Total Batches Recorded', value: batches.length, icon: '🏷️', tone: 'blue', change: 'Total lots logged' },
-            { label: 'Active Valid FEFO', value: batches.filter(b => new Date(b.expiry_date) > new Date()).length, icon: '✅', tone: 'green', change: 'Ready for dispensing' },
-            { label: 'Expiring ≤ 90 Days', value: batches.filter(b => { const exp = new Date(b.expiry_date); return exp > new Date() && exp <= new Date(Date.now() + 90 * 86400000); }).length, icon: '⏳', tone: 'amber', change: 'Priority dispense' },
-            { label: 'Expired Lots', value: batches.filter(b => new Date(b.expiry_date) <= new Date()).length, icon: '🚫', tone: 'red', change: 'Quarantined' }
+            { label: 'Total Batches Recorded', value: batches.length, icon: '', tone: 'blue', change: 'Total lots logged' },
+            { label: 'Active Valid FEFO', value: batches.filter(b => new Date(b.expiry_date) > new Date()).length, icon: '', tone: 'green', change: 'Ready for dispensing' },
+            { label: 'Expiring ≤ 90 Days', value: batches.filter(b => { const exp = new Date(b.expiry_date); return exp > new Date() && exp <= new Date(Date.now() + 90 * 86400000); }).length, icon: '', tone: 'amber', change: 'Priority dispense' },
+            { label: 'Expired Lots', value: batches.filter(b => new Date(b.expiry_date) <= new Date()).length, icon: '', tone: 'red', change: 'Quarantined' }
           ]}
         >
           <DataTable
@@ -687,16 +717,16 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
       {activeSection === 'sales' && (
         <SectionWorkspaceLayout
           title="Sales Management (POS)"
-          heroIcon="💳"
+          heroIcon=""
           systemType="PHARMACY"
           onSelectSection={onSelectSection}
           onAddNew={() => setModalType('NEW_SALE')}
           addNewLabel="+ New Customer Bill"
           stats={[
-            { label: "Today's Revenue", value: `₹${(sales.reduce((acc, s) => acc + (parseFloat(s.total_amount) || 0), 0)).toLocaleString()}`, icon: '💳', tone: 'green', change: 'POS checkouts' },
-            { label: 'Bills Dispensed', value: sales.length, icon: '🧾', tone: 'blue', change: 'Counter sales' },
-            { label: 'Active Medicines', value: medicines.length, icon: '💊', tone: 'purple', change: 'In formulary' },
-            { label: 'POS Terminal', value: 'Online', icon: '⚡', tone: 'green', change: 'Ready to bill' }
+            { label: "Today's Revenue", value: `₹${(sales.reduce((acc, s) => acc + (parseFloat(s.total_amount) || 0), 0)).toLocaleString()}`, icon: '', tone: 'green', change: 'POS checkouts' },
+            { label: 'Bills Dispensed', value: sales.length, icon: '', tone: 'blue', change: 'Counter sales' },
+            { label: 'Active Medicines', value: medicines.length, icon: '', tone: 'purple', change: 'In formulary' },
+            { label: 'POS Terminal', value: 'Online', icon: '', tone: 'green', change: 'Ready to bill' }
           ]}
         >
           <DataTable
@@ -739,14 +769,14 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
       {activeSection === 'returns' && (
         <SectionWorkspaceLayout
           title="Sales Returns & Exchanges"
-          heroIcon="↩️"
+          heroIcon=""
           systemType="PHARMACY"
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Return Requests', value: '0', icon: '🔄', tone: 'amber', change: 'Eligible for return' },
-            { label: 'Completed Sales', value: sales.length, icon: '🧾', tone: 'blue', change: 'Sales on record' },
-            { label: 'Refund Policy', value: '7 Days', icon: '⏱️', tone: 'green', change: 'Active window' },
-            { label: 'Return Reason', value: 'FEFO/Damage', icon: '🛡️', tone: 'purple', change: 'Inspection check' }
+            { label: 'Return Requests', value: '0', icon: '', tone: 'amber', change: 'Eligible for return' },
+            { label: 'Completed Sales', value: sales.length, icon: '', tone: 'blue', change: 'Sales on record' },
+            { label: 'Refund Policy', value: '7 Days', icon: '', tone: 'green', change: 'Active window' },
+            { label: 'Return Reason', value: 'FEFO/Damage', icon: '', tone: 'purple', change: 'Inspection check' }
           ]}
         >
           <DataTable
@@ -789,16 +819,16 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
       {activeSection === 'supply_requests' && (
         <SectionWorkspaceLayout
           title="Supply Requests to Central Warehouse"
-          heroIcon="📦"
+          heroIcon=""
           systemType="PHARMACY"
           onSelectSection={onSelectSection}
           onAddNew={() => setModalType('CREATE_REQUEST')}
           addNewLabel="+ Create Supply Request"
           stats={[
-            { label: 'Total Requisitions', value: supplyRequests.length, icon: '📋', tone: 'blue', change: 'Requisitions logged' },
-            { label: 'Pending Transfer', value: supplyRequests.filter(s => s.status === 'PENDING').length, icon: '⏳', tone: 'amber', change: 'Awaiting dispatch' },
-            { label: 'Dispatched / In-Transit', value: supplyRequests.filter(s => s.status === 'APPROVED' || s.status === 'IN_TRANSIT').length, icon: '🚚', tone: 'purple', change: 'On the way' },
-            { label: 'Completed', value: supplyRequests.filter(s => s.status === 'FULFILLED' || s.status === 'RECEIVED').length, icon: '✅', tone: 'green', change: 'Delivered' }
+            { label: 'Total Requisitions', value: supplyRequests.length, icon: '', tone: 'blue', change: 'Requisitions logged' },
+            { label: 'Pending Transfer', value: supplyRequests.filter(s => s.status === 'PENDING').length, icon: '', tone: 'amber', change: 'Awaiting dispatch' },
+            { label: 'Dispatched / In-Transit', value: supplyRequests.filter(s => s.status === 'APPROVED' || s.status === 'IN_TRANSIT').length, icon: '', tone: 'purple', change: 'On the way' },
+            { label: 'Completed', value: supplyRequests.filter(s => s.status === 'FULFILLED' || s.status === 'RECEIVED').length, icon: '', tone: 'green', change: 'Delivered' }
           ]}
         >
           <DataTable
@@ -814,13 +844,14 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
                     {r.status === 'PENDING' ? (
                       <button
                         className="action-icon-btn primary"
-                        style={{ padding: '4px 8px', fontSize: '11px' }}
-                        onClick={() => pharmacyService.transmitSupplyRequest(r._id, pharmacyId).then(() => { showToast('Request transmitted to Warehouse!', 'success'); loadSectionData(); })}
+                        style={{ padding: '4px 8px', fontSize: '11px', opacity: transmittingId === r._id ? 0.6 : 1 }}
+                        disabled={transmittingId === r._id}
+                        onClick={() => handleTransmitRequest(r)}
                       >
-                        Transmit
+                        {transmittingId === r._id ? 'Transmitting...' : 'Transmit'}
                       </button>
                     ) : (
-                      <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 600 }}>Transmitted ✔</span>
+                      <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 600 }}>Transmitted</span>
                     )}
                     <button
                       className="action-btn-delete"
@@ -850,16 +881,16 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
       {activeSection === 'receipts' && (
         <SectionWorkspaceLayout
           title="Stock Receipts (Inward Deliveries)"
-          heroIcon="📥"
+          heroIcon=""
           systemType="PHARMACY"
           onSelectSection={onSelectSection}
           onAddNew={handleOpenReceiveInward}
           addNewLabel="+ Received Inward Stock"
           stats={[
-            { label: 'Total Inward Receipts', value: receipts.length, icon: '📥', tone: 'blue', change: 'Confirmed transfers' },
-            { label: 'Shelved Batches', value: batches.length, icon: '🏷️', tone: 'green', change: 'Available in POS' },
-            { label: 'Warehouse Links', value: 'Connected', icon: '🔗', tone: 'purple', change: 'Auto-sync active' },
-            { label: 'Stock Health', value: 'Good', icon: '🛡️', tone: 'green', change: 'No quarantined lots' }
+            { label: 'Total Inward Receipts', value: receipts.length, icon: '', tone: 'blue', change: 'Confirmed transfers' },
+            { label: 'Shelved Batches', value: batches.length, icon: '', tone: 'green', change: 'Available in POS' },
+            { label: 'Warehouse Links', value: 'Connected', icon: '', tone: 'purple', change: 'Auto-sync active' },
+            { label: 'Stock Health', value: 'Good', icon: '', tone: 'green', change: 'No quarantined lots' }
           ]}
         >
           <DataTable
@@ -931,7 +962,7 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
                   }}
                   title="Pre-fill Supply Request to Warehouse"
                 >
-                  📦 Reorder
+                  Reorder
                 </button>
               )
             }
@@ -1083,7 +1114,7 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
                       const exp = new Date(b.expiry_date).toLocaleDateString();
                       return (
                         <option key={b._id} value={b.batch_number}>
-                          {b.batch_number} (Stock: {qty} units | Exp: {exp}) ✅ Active FEFO
+                          {b.batch_number} (Stock: {qty} units | Exp: {exp}) Active FEFO
                         </option>
                       );
                     })
@@ -1093,7 +1124,7 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
                 {/* Stock info badge when available */}
                 {selectedMedId && !hasNoStock && selectedBatch && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px', fontSize: '11.5px', color: '#15803d' }}>
-                    <span>🟢 <strong>Available Stock:</strong> {currentStock} units on shelf</span>
+                    <span><strong>Available Stock:</strong> {currentStock} units on shelf</span>
                     <span style={{ color: '#64748b' }}>· Dispensing automatically from oldest valid batch (FEFO)</span>
                   </div>
                 )}
@@ -1101,7 +1132,7 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
                 {/* Prominent warning when no stock is available */}
                 {hasNoStock && (
                   <div style={{ background: '#fff1f2', border: '1px solid #fecdd3', borderRadius: '8px', padding: '10px 12px', fontSize: '12px', color: '#be123c', marginTop: '8px' }}>
-                    <div style={{ fontWeight: 700, marginBottom: '2px' }}>⚠️ No stock or not available</div>
+                    <div style={{ fontWeight: 700, marginBottom: '2px' }}>No stock or not available</div>
                     <div>This medicine has 0 units in shelf stock or all batches have expired.</div>
                     <button
                       type="button"
@@ -1321,9 +1352,27 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
         </form>
       </Modal>
 
-      {/* Received Inward Stock Modal (Prominent CTA from Stock Receipts) */}
+      {/* Received Inward Stock Modal (Matching Inward Goods Receipt GR layout except location) */}
       <Modal isOpen={modalType === 'RECEIVE_INWARD_STOCK'} onClose={() => setModalType(null)} title="Received Inward Stock from Warehouse">
         <form onSubmit={handleConfirmInwardStock} className="modal-form-body">
+          {/* Action / Inward Disposition (from Image 2) */}
+          <div className="form-field">
+            <label style={{ fontWeight: 700, color: '#18212f' }}>Action / Inward Disposition *</label>
+            <select
+              value={inwardForm.quality_status || 'ACCEPTED'}
+              onChange={(e) => setInwardForm({ ...inwardForm, quality_status: e.target.value })}
+              required
+              style={{
+                borderColor: inwardForm.quality_status === 'REJECTED' ? '#f87171' : '#86efac',
+                background: inwardForm.quality_status === 'REJECTED' ? '#fffafa' : '#f0fdf4',
+                fontWeight: 600
+              }}
+            >
+              <option value="ACCEPTED">ACCEPTED - Quality Verified &amp; Accepted into Inventory</option>
+              <option value="REJECTED">REJECTED - Damaged / Defective / Rejected at Inward Dock</option>
+            </select>
+          </div>
+
           <div className="form-row-2">
             <div className="form-field">
               <label>Warehouse Transfer ID *</label>
@@ -1340,38 +1389,34 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
               <input
                 type="text"
                 required
-                placeholder="RCPT-..."
+                placeholder="REC-..."
                 value={inwardForm.receipt_id}
                 onChange={(e) => setInwardForm({ ...inwardForm, receipt_id: e.target.value })}
               />
             </div>
           </div>
+
+          {/* PO Line Item / Medicine SKU (from Image 2) */}
           <div className="form-field">
-            <label>Medicine Transferred *</label>
+            <label>PO Line Item / Medicine SKU *</label>
             <select
               required
               value={inwardForm.medicine_id}
               onChange={(e) => setInwardForm({ ...inwardForm, medicine_id: e.target.value })}
             >
-              <option value="">Select received medicine...</option>
+              <option value="">-- Select Medicine Line Item from Transfer --</option>
               {medicines.map((m) => (
-                <option key={m._id} value={m._id}>{m.name} ({m.dosage})</option>
+                <option key={m._id} value={m._id}>
+                  {m.name} ({m.dosage} - {m.formulation || 'Tablet'})
+                </option>
               ))}
             </select>
           </div>
+
+          {/* Quantity Received & Manufacturer Batch / Lot Number (from Image 2) */}
           <div className="form-row-2">
             <div className="form-field">
-              <label>Batch Lot Number *</label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. BAT-..."
-                value={inwardForm.batch_number}
-                onChange={(e) => setInwardForm({ ...inwardForm, batch_number: e.target.value.toUpperCase() })}
-              />
-            </div>
-            <div className="form-field">
-              <label>Units Received *</label>
+              <label>Quantity Received (Units) *</label>
               <input
                 type="number"
                 min="1"
@@ -1380,18 +1425,31 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
                 onChange={(e) => setInwardForm({ ...inwardForm, quantity_received: parseInt(e.target.value, 10) || 1 })}
               />
             </div>
+            <div className="form-field">
+              <label>Manufacturer Batch / Lot Number *</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. BAT-..."
+                value={inwardForm.batch_number}
+                onChange={(e) => setInwardForm({ ...inwardForm, batch_number: e.target.value.toUpperCase() })}
+              />
+            </div>
           </div>
+
+          {/* Manufacturing Date & Expiry Date (FEFO Enforcement) (from Image 2) */}
           <div className="form-row-2">
             <div className="form-field">
-              <label>Manufacturing Date</label>
+              <label>Manufacturing Date *</label>
               <input
                 type="date"
+                required
                 value={inwardForm.manufacturing_date}
                 onChange={(e) => setInwardForm({ ...inwardForm, manufacturing_date: e.target.value })}
               />
             </div>
             <div className="form-field">
-              <label>Expiry Date *</label>
+              <label>Expiry Date (FEFO Enforcement) *</label>
               <input
                 type="date"
                 required
@@ -1400,18 +1458,23 @@ export default function PharmacyStaffDashboard({ user, activeSection, showToast,
               />
             </div>
           </div>
+
+          {/* Dock Quality & Verification Notes (from Image 2) */}
           <div className="form-field">
-            <label>Intake Notes / Verification Remarks</label>
+            <label>Dock Quality &amp; Verification Notes</label>
             <input
               type="text"
               value={inwardForm.notes}
               onChange={(e) => setInwardForm({ ...inwardForm, notes: e.target.value })}
-              placeholder="Verified seals intact, stored in pharmacy shelf A1"
+              placeholder={inwardForm.quality_status === 'REJECTED' ? 'Reason for rejection: broken seal, expired, packaging compromised...' : 'Seals inspected, carton count verified, temperature normal'}
             />
           </div>
+
           <div className="modal-action-footer">
             <button type="button" className="btn btn-secondary" onClick={() => setModalType(null)}>Cancel</button>
-            <button type="submit" className="btn btn-primary">Receive &amp; Shelve Stock</button>
+            <button type="submit" className="btn btn-primary" style={{ background: '#dc2626', borderColor: '#dc2626' }}>
+              CONFIRM &amp; ACCEPT
+            </button>
           </div>
         </form>
       </Modal>

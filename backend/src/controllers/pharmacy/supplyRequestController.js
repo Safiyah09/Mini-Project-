@@ -128,20 +128,21 @@ const createSupplyRequest = async (req, res, next) => {
     const createdItems = [];
     for (let i = 0; i < orderItems.length; i++) {
       const itm = orderItems[i];
+      const targetMed = itm.medicine || itm.medicine_id || itm.medicineId;
 
       let medDoc = null;
-      if (itm.medicine && typeof itm.medicine === 'string' && itm.medicine.match(/^[0-9a-fA-F]{24}$/)) {
-        medDoc = await req.models.Medicine.findById(itm.medicine);
+      if (targetMed && typeof targetMed === 'string' && targetMed.match(/^[0-9a-fA-F]{24}$/)) {
+        medDoc = await req.models.Medicine.findById(targetMed);
       }
-      if (!medDoc && itm.medicine) {
-        medDoc = await req.models.Medicine.findOne({ medicine_id: itm.medicine.toString().toUpperCase() });
+      if (!medDoc && targetMed) {
+        medDoc = await req.models.Medicine.findOne({ medicine_id: targetMed.toString().toUpperCase() });
       }
 
       if (!medDoc) {
-        throw ApiError.notFound(`Medicine '${itm.medicine}' in items[${i}] not found.`);
+        throw ApiError.notFound(`Medicine '${targetMed}' in items[${i}] not found.`);
       }
 
-      const qty = parseInt(itm.quantity_requested, 10);
+      const qty = parseInt(itm.quantity_requested || itm.requested_quantity || itm.quantity, 10);
       if (isNaN(qty) || qty <= 0) {
         throw ApiError.badRequest(`Invalid quantity_requested for medicine '${medDoc.name}'.`);
       }

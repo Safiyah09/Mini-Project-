@@ -475,6 +475,13 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
     try {
       const payload = {
         ...reqForm,
+        items: (reqForm.items || []).map(it => ({
+          ...it,
+          medicine: it.medicine || it.medicine_id,
+          medicine_id: it.medicine_id || it.medicine,
+          quantity_requested: it.quantity_requested || it.requested_quantity || 100,
+          requested_quantity: it.requested_quantity || it.quantity_requested || 100
+        })),
         pharmacy_id: pharmacyId
       };
       const res = await pharmacyService.createSupplyRequest ? 
@@ -547,15 +554,15 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
       {activeSection === 'medicines' && (
         <SectionWorkspaceLayout
           title="Medicine Management"
-          heroIcon="💊"
+          heroIcon=""
           systemType="PHARMACY"
           onAddNew={() => setModalType('ADD_MEDICINE')}
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Formulary Items', value: medicines.length, icon: '💊', tone: 'blue', change: 'Branch catalog' },
-            { label: 'Low Stock Formulations', value: stats?.lowStockMedicines || 0, icon: '⚠️', tone: 'red', change: 'Below safety reorder' },
-            { label: 'Shelf Categories', value: new Set(medicines.map(m => m.category)).size || 4, icon: '🏷️', tone: 'purple', change: 'Active categories' },
-            { label: 'Status', value: 'Saleable', icon: '✅', tone: 'green', change: 'Dispensary active' }
+            { label: 'Formulary Items', value: medicines.length, icon: '', tone: 'blue', change: 'Branch catalog' },
+            { label: 'Low Stock Formulations', value: stats?.lowStockMedicines || 0, icon: '', tone: 'red', change: 'Below safety reorder' },
+            { label: 'Shelf Categories', value: new Set(medicines.map(m => m.category)).size || 4, icon: '', tone: 'purple', change: 'Active categories' },
+            { label: 'Status', value: 'Saleable', icon: '', tone: 'green', change: 'Dispensary active' }
           ]}
         >
           <DataTable
@@ -564,6 +571,7 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
             { header: 'Medicine Name', key: 'name', render: (r) => <strong>{r.name}</strong> },
             { header: 'Category', key: 'category' },
             { header: 'Dosage / Form', key: 'dosage', render: (r) => `${r.dosage} (${r.formulation})` },
+            { header: 'Unit Price (₹)', key: 'unit_price', render: (r) => <strong style={{ color: '#047857' }}>₹{r.unit_price ? Number(r.unit_price).toFixed(2) : '30.00'}</strong> },
             { header: 'Reorder Level', key: 'reorder_level', render: (r) => `${r.reorder_level || 20} units` },
             { header: 'Status', key: 'isActive', render: (r) => <span className={`status-pill ${r.isActive ? 'active' : 'inactive'}`}>{r.isActive ? 'IN FORMULARY' : 'ARCHIVED'}</span> },
             {
@@ -572,10 +580,10 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
               render: (r) => (
                 <div className="table-actions" style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                   <button className="action-icon-btn primary" onClick={() => handleOpenEditMedicine(r)} title="Update Medicine">
-                    ✏️ Update
+                    Update
                   </button>
                   <button className="action-icon-btn danger" onClick={() => handleDeleteMedicine(r)} title="Delete Medicine">
-                    🗑️ Delete
+                    Delete
                   </button>
                 </div>
               )
@@ -594,15 +602,15 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
       {activeSection === 'batches' && (
         <SectionWorkspaceLayout
           title="Batch Management"
-          heroIcon="🏷️"
+          heroIcon=""
           systemType="PHARMACY"
           onAddNew={() => setModalType('ADD_BATCH')}
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Shelf Batches', value: batches.length, icon: '🏷️', tone: 'blue', change: 'Tracked lots' },
-            { label: 'Near Expiry', value: stats?.nearExpiryBatches || batches.filter(b => new Date(b.expiry_date) < new Date(Date.now() + 90 * 86400000)).length, icon: '⏳', tone: 'amber', change: 'FEFO prioritized' },
-            { label: 'Expired Lots', value: batches.filter(b => new Date(b.expiry_date) < new Date()).length, icon: '🚫', tone: 'red', change: 'Quarantined' },
-            { label: 'Active Batches', value: batches.filter(b => b.isActive !== false).length, icon: '✅', tone: 'green', change: 'Available for POS' }
+            { label: 'Shelf Batches', value: batches.length, icon: '', tone: 'blue', change: 'Tracked lots' },
+            { label: 'Near Expiry', value: stats?.nearExpiryBatches || batches.filter(b => new Date(b.expiry_date) < new Date(Date.now() + 90 * 86400000)).length, icon: '', tone: 'amber', change: 'FEFO prioritized' },
+            { label: 'Expired Lots', value: batches.filter(b => new Date(b.expiry_date) < new Date()).length, icon: '', tone: 'red', change: 'Quarantined' },
+            { label: 'Active Batches', value: batches.filter(b => b.isActive !== false).length, icon: '', tone: 'green', change: 'Available for POS' }
           ]}
         >
           <DataTable
@@ -622,10 +630,10 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
               render: (r) => (
                 <div className="table-actions" style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                   <button className="action-icon-btn primary" onClick={() => handleOpenEditBatch(r)} title="Update Batch">
-                    ✏️ Update
+                    Update
                   </button>
                   <button className="action-icon-btn danger" onClick={() => handleDeleteBatch(r)} title="Delete Batch">
-                    🗑️ Delete
+                    Delete
                   </button>
                 </div>
               )
@@ -648,14 +656,14 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
       {activeSection === 'inventory' && (
         <SectionWorkspaceLayout
           title="Pharmacy Inventory"
-          heroIcon="📦"
+          heroIcon=""
           systemType="PHARMACY"
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Shelf Stock Units', value: stocks.reduce((acc, s) => acc + (s.quantity_on_hand || 0), 0).toLocaleString(), icon: '📦', tone: 'blue', change: 'Physical inventory' },
-            { label: 'Low Stock SKUs', value: stocks.filter(s => s.stock_status === 'LOW_STOCK').length, icon: '⚠️', tone: 'red', change: 'Needs replenishment' },
-            { label: 'In Stock SKUs', value: stocks.filter(s => s.stock_status === 'IN_STOCK').length, icon: '✅', tone: 'green', change: 'Adequate stock' },
-            { label: 'Shelf Health', value: 'Optimal', icon: '🛡️', tone: 'purple', change: 'Dispensary verified' }
+            { label: 'Shelf Stock Units', value: stocks.reduce((acc, s) => acc + (s.quantity_on_hand || 0), 0).toLocaleString(), icon: '', tone: 'blue', change: 'Physical inventory' },
+            { label: 'Low Stock SKUs', value: stocks.filter(s => s.stock_status === 'LOW_STOCK').length, icon: '', tone: 'red', change: 'Needs replenishment' },
+            { label: 'In Stock SKUs', value: stocks.filter(s => s.stock_status === 'IN_STOCK').length, icon: '', tone: 'green', change: 'Adequate stock' },
+            { label: 'Shelf Health', value: 'Optimal', icon: '', tone: 'purple', change: 'Dispensary verified' }
           ]}
         >
           <DataTable
@@ -675,13 +683,13 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
                     className="action-icon-btn primary"
                     onClick={() => { setSelectedItem(r); showToast('Shelf stock audit selected for ' + (r.stock_id || ''), 'info'); }}
                   >
-                    ✏️ Update
+                    Update
                   </button>
                   <button
                     className="action-icon-btn danger"
                     onClick={() => showToast('Shelf stock record ' + (r.stock_id || '') + ' protected under FEFO audit trail', 'warning')}
                   >
-                    🗑️ Delete
+                    Delete
                   </button>
                   <button className="action-icon-btn" onClick={() => { setSelectedItem(r); setModalType('VIEW_DETAILS'); }}>
                     Details
@@ -704,16 +712,16 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
       {activeSection === 'sales' && (
         <SectionWorkspaceLayout
           title="Sales Management (POS)"
-          heroIcon="💳"
+          heroIcon=""
           systemType="PHARMACY"
           onAddNew={() => setModalType('NEW_SALE')}
           addNewLabel="+ New Customer Bill"
           onSelectSection={onSelectSection}
           stats={[
-            { label: "Today's Revenue", value: `₹${(stats?.todaySales || 0).toLocaleString()}`, icon: '💳', tone: 'green', change: '+12.4% vs yesterday' },
-            { label: 'Bills Dispensed', value: sales.length, icon: '🧾', tone: 'blue', change: 'Completed checkouts' },
-            { label: 'Avg Basket Size', value: sales.length > 0 ? `₹${Math.round(sales.reduce((acc, s) => acc + (Number(s.total_amount) || 0), 0) / sales.length).toLocaleString()}` : '₹0', icon: '🛍️', tone: 'purple', change: 'Per transaction' },
-            { label: 'Payment Method', value: 'Cash / UPI', icon: '📱', tone: 'amber', change: 'Fast checkouts' }
+            { label: "Today's Revenue", value: `₹${(stats?.todaySales || 0).toLocaleString()}`, icon: '', tone: 'green', change: '+12.4% vs yesterday' },
+            { label: 'Bills Dispensed', value: sales.length, icon: '', tone: 'blue', change: 'Completed checkouts' },
+            { label: 'Avg Basket Size', value: sales.length > 0 ? `₹${Math.round(sales.reduce((acc, s) => acc + (Number(s.total_amount) || 0), 0) / sales.length).toLocaleString()}` : '₹0', icon: '', tone: 'purple', change: 'Per transaction' },
+            { label: 'Payment Method', value: 'Cash / UPI', icon: '', tone: 'amber', change: 'Fast checkouts' }
           ]}
         >
           <DataTable
@@ -738,7 +746,7 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
                       }
                     }}
                   >
-                    🗑️ Delete
+                    Delete
                   </button>
                   <button className="action-icon-btn" onClick={() => { setSelectedItem(r); setModalType('VIEW_DETAILS'); }}>
                     View Bill
@@ -760,14 +768,14 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
       {activeSection === 'returns' && (
         <SectionWorkspaceLayout
           title="Sales Returns"
-          heroIcon="🔄"
+          heroIcon=""
           systemType="PHARMACY"
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Eligible Invoices', value: sales.length, icon: '🧾', tone: 'blue', change: 'Within return window' },
-            { label: 'Return Approvals', value: '0 Pending', icon: '✅', tone: 'green', change: 'Zero disputes' },
-            { label: 'Restocked Shelf Units', value: '0 Units', icon: '📦', tone: 'purple', change: 'Inspected stock' },
-            { label: 'Return Rate', value: '< 0.2%', icon: '🛡️', tone: 'amber', change: 'Below benchmark' }
+            { label: 'Eligible Invoices', value: sales.length, icon: '', tone: 'blue', change: 'Within return window' },
+            { label: 'Return Approvals', value: '0 Pending', icon: '', tone: 'green', change: 'Zero disputes' },
+            { label: 'Restocked Shelf Units', value: '0 Units', icon: '', tone: 'purple', change: 'Inspected stock' },
+            { label: 'Return Rate', value: '< 0.2%', icon: '', tone: 'amber', change: 'Below benchmark' }
           ]}
         >
           <DataTable
@@ -786,7 +794,7 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
                     className="action-icon-btn primary"
                     onClick={() => showToast('Return protocol initiated for ' + r.sale_id, 'info')}
                   >
-                    ✏️ Update
+                    Update
                   </button>
                   <button className="action-icon-btn" onClick={() => { setSelectedItem(r); setModalType('VIEW_DETAILS'); }}>
                     Inspect
@@ -806,16 +814,16 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
       {activeSection === 'customers' && (
         <SectionWorkspaceLayout
           title="Customer Management"
-          heroIcon="👥"
+          heroIcon=""
           systemType="PHARMACY"
           onAddNew={() => setModalType('ADD_CUSTOMER')}
           addNewLabel="+ Register Customer"
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Registered Customers', value: customers.length, icon: '👥', tone: 'blue', change: 'Branch customer database' },
-            { label: 'Active Profiles', value: customers.filter(c => c.isActive !== false).length, icon: '✅', tone: 'green', change: 'In good standing' },
-            { label: 'Repeat Customers', value: '78.4%', icon: '⭐', tone: 'purple', change: 'Loyalty rate' },
-            { label: 'New This Month', value: customers.slice(0, 5).length, icon: '✨', tone: 'amber', change: 'Recently added' }
+            { label: 'Registered Customers', value: customers.length, icon: '', tone: 'blue', change: 'Branch customer database' },
+            { label: 'Active Profiles', value: customers.filter(c => c.isActive !== false).length, icon: '', tone: 'green', change: 'In good standing' },
+            { label: 'Repeat Customers', value: '78.4%', icon: '', tone: 'purple', change: 'Loyalty rate' },
+            { label: 'New This Month', value: customers.slice(0, 5).length, icon: '', tone: 'amber', change: 'Recently added' }
           ]}
         >
           <DataTable
@@ -831,10 +839,10 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
               render: (r) => (
                 <div className="table-actions" style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                   <button className="action-icon-btn primary" onClick={() => handleOpenEditCustomer(r)} title="Update Customer">
-                    ✏️ Update
+                    Update
                   </button>
                   <button className="action-icon-btn danger" onClick={() => handleDeleteCustomer(r)} title="Delete Customer">
-                    🗑️ Delete
+                    Delete
                   </button>
                 </div>
               )
@@ -853,16 +861,16 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
       {activeSection === 'warehouse_connection' && (
         <SectionWorkspaceLayout
           title="Warehouse Connection"
-          heroIcon="🔗"
+          heroIcon=""
           systemType="PHARMACY"
           onAddNew={() => setModalType('CREATE_SUPPLY_REQ')}
           addNewLabel="+ New Supply Request"
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Bridge Link', value: 'Connected', icon: '🔗', tone: 'green', change: 'Central warehouse linked' },
-            { label: 'Transmitted Orders', value: supplyRequests.length, icon: '📥', tone: 'blue', change: 'Replenishment queue' },
-            { label: 'Pending Dispatch', value: supplyRequests.filter(s => s.status === 'PENDING').length, icon: '⏳', tone: 'amber', change: 'Awaiting fulfillment' },
-            { label: 'Sync Latency', value: '< 20ms', icon: '⚡', tone: 'purple', change: 'Real-time RESTful channel' }
+            { label: 'Bridge Link', value: 'Connected', icon: '', tone: 'green', change: 'Central warehouse linked' },
+            { label: 'Transmitted Orders', value: supplyRequests.length, icon: '', tone: 'blue', change: 'Replenishment queue' },
+            { label: 'Pending Dispatch', value: supplyRequests.filter(s => s.status === 'PENDING').length, icon: '', tone: 'amber', change: 'Awaiting fulfillment' },
+            { label: 'Sync Latency', value: '< 20ms', icon: '', tone: 'purple', change: 'Real-time RESTful channel' }
           ]}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -884,10 +892,12 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
                   key: 'actions',
                   render: (r) => (
                     <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                      {r.status === 'PENDING' && (
+                      {r.status === 'PENDING' ? (
                         <button className="action-icon-btn primary" onClick={() => handleTransmitSupplyRequest(r._id)}>
                           Transmit
                         </button>
+                      ) : (
+                        <span style={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 600 }}>Transmitted</span>
                       )}
                       <button
                         className="action-icon-btn danger"
@@ -898,7 +908,7 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
                           }
                         }}
                       >
-                        🗑️ Delete
+                        Delete
                       </button>
                       <button className="action-icon-btn" onClick={() => { setSelectedItem(r); setModalType('VIEW_DETAILS'); }}>
                         Details
@@ -920,16 +930,16 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
       {activeSection === 'receipts' && (
         <SectionWorkspaceLayout
           title="Stock Receipts"
-          heroIcon="📥"
+          heroIcon=""
           systemType="PHARMACY"
           onAddNew={() => setModalType('CONFIRM_RECEIPT')}
           addNewLabel="+ Received Inward Stock"
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Inward Receipts', value: receipts.length, icon: '📥', tone: 'blue', change: 'Accepted deliveries' },
-            { label: 'Verified Shipments', value: '100%', icon: '✅', tone: 'green', change: 'Sound condition verified' },
-            { label: 'Shelved Lots', value: receipts.length * 2, icon: '🏷️', tone: 'purple', change: 'Credited to inventory' },
-            { label: 'Discrepancies', value: 'Zero', icon: '🛡️', tone: 'amber', change: 'Exact match with PO' }
+            { label: 'Inward Receipts', value: receipts.length, icon: '', tone: 'blue', change: 'Accepted deliveries' },
+            { label: 'Verified Shipments', value: '100%', icon: '', tone: 'green', change: 'Sound condition verified' },
+            { label: 'Shelved Lots', value: receipts.length * 2, icon: '', tone: 'purple', change: 'Credited to inventory' },
+            { label: 'Discrepancies', value: 'Zero', icon: '', tone: 'amber', change: 'Exact match with PO' }
           ]}
         >
           <DataTable
@@ -948,7 +958,7 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
                     className="action-icon-btn primary"
                     onClick={() => { setSelectedItem(r); showToast('Receipt details loaded for ' + r.receipt_id, 'info'); }}
                   >
-                    ✏️ Update
+                    Update
                   </button>
                   <button
                     className="action-icon-btn danger"
@@ -959,7 +969,7 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
                       }
                     }}
                   >
-                    🗑️ Delete
+                    Delete
                   </button>
                   <button className="action-icon-btn" onClick={() => { setSelectedItem(r); setModalType('VIEW_DETAILS'); }}>
                     Details
@@ -981,16 +991,16 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
       {activeSection === 'adjustments' && (
         <SectionWorkspaceLayout
           title="Stock Adjustments"
-          heroIcon="⚖️"
+          heroIcon=""
           systemType="PHARMACY"
           onAddNew={() => showToast('Select a shelf batch row to adjust stock', 'info')}
           addNewLabel="+ New Stock Adjustment"
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Audited Batches', value: batches.length, icon: '⚖️', tone: 'blue', change: 'Shelf stock count' },
-            { label: 'Stock Loss Reports', value: '0 Active', icon: '⚠️', tone: 'amber', change: 'No damage reported' },
-            { label: 'Reconciliation', value: '100% Balanced', icon: '✅', tone: 'green', change: 'Verified vs Ledger' },
-            { label: 'Audit Compliance', value: 'Verified', icon: '🛡️', tone: 'purple', change: 'GMP guidelines' }
+            { label: 'Audited Batches', value: batches.length, icon: '', tone: 'blue', change: 'Shelf stock count' },
+            { label: 'Stock Loss Reports', value: '0 Active', icon: '', tone: 'amber', change: 'No damage reported' },
+            { label: 'Reconciliation', value: '100% Balanced', icon: '', tone: 'green', change: 'Verified vs Ledger' },
+            { label: 'Audit Compliance', value: 'Verified', icon: '', tone: 'purple', change: 'GMP guidelines' }
           ]}
         >
           <DataTable
@@ -1008,7 +1018,7 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
                     className="action-icon-btn primary"
                     onClick={() => { setSelectedItem(r); showToast('Shelf batch ' + r.batch_number + ' selected for adjustment', 'info'); }}
                   >
-                    ✏️ Update
+                    Update
                   </button>
                   <button
                     className="action-icon-btn danger"
@@ -1019,7 +1029,7 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
                       }
                     }}
                   >
-                    🗑️ Delete
+                    Delete
                   </button>
                   <button className="action-icon-btn" onClick={() => { setSelectedItem(r); setModalType('VIEW_DETAILS'); }}>
                     Details
@@ -1039,14 +1049,14 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
       {activeSection === 'alerts' && (
         <SectionWorkspaceLayout
           title="Alerts & Reorders"
-          heroIcon="🔔"
+          heroIcon=""
           systemType="PHARMACY"
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Active Alerts', value: alerts.filter(a => !a.resolved).length, icon: '🔔', tone: 'red', change: 'Require staff review' },
-            { label: 'Resolved Flags', value: alerts.filter(a => a.resolved).length, icon: '✅', tone: 'green', change: 'Addressed by dispensary' },
-            { label: 'Stockout Risks', value: stats?.lowStockMedicines || 0, icon: '⚠️', tone: 'amber', change: 'Below reorder threshold' },
-            { label: 'Dispensary Status', value: 'Active', icon: '🏥', tone: 'blue', change: 'Branch operations running' }
+            { label: 'Active Alerts', value: alerts.filter(a => !a.resolved).length, icon: '', tone: 'red', change: 'Require staff review' },
+            { label: 'Resolved Flags', value: alerts.filter(a => a.resolved).length, icon: '', tone: 'green', change: 'Addressed by dispensary' },
+            { label: 'Stockout Risks', value: stats?.lowStockMedicines || 0, icon: '', tone: 'amber', change: 'Below reorder threshold' },
+            { label: 'Dispensary Status', value: 'Active', icon: '', tone: 'blue', change: 'Branch operations running' }
           ]}
         >
           <DataTable
@@ -1074,7 +1084,7 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
                     }}
                     title="Pre-fill Supply Request to Warehouse"
                   >
-                    📦 Reorder
+                    Reorder
                   </button>
                   {!r.resolved && (
                     <button className="action-icon-btn" onClick={() => handleResolveAlert(r._id)}>
@@ -1096,14 +1106,14 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
       {activeSection === 'reports' && (
         <SectionWorkspaceLayout
           title="Reports & Analytics"
-          heroIcon="📈"
+          heroIcon=""
           systemType="PHARMACY"
           onSelectSection={onSelectSection}
           stats={[
-            { label: "Today's Gross Sales", value: `₹${(stats?.todaySales || 0).toLocaleString()}`, icon: '💰', tone: 'green', change: 'Dispensary revenue' },
-            { label: 'Completed Invoices', value: stats?.totalTransactions || 0, icon: '🧾', tone: 'blue', change: 'Registered sales' },
-            { label: 'Physical Shelf Stock', value: (stats?.totalPharmacyStock || 0).toLocaleString(), icon: '📦', tone: 'purple', change: 'Units on shelf' },
-            { label: 'Safety Stock Items', value: stats?.lowStockMedicines || 0, icon: '⚠️', tone: 'amber', change: 'Need reorder request' }
+            { label: "Today's Gross Sales", value: `₹${(stats?.todaySales || 0).toLocaleString()}`, icon: '', tone: 'green', change: 'Dispensary revenue' },
+            { label: 'Completed Invoices', value: stats?.totalTransactions || 0, icon: '', tone: 'blue', change: 'Registered sales' },
+            { label: 'Physical Shelf Stock', value: (stats?.totalPharmacyStock || 0).toLocaleString(), icon: '', tone: 'purple', change: 'Units on shelf' },
+            { label: 'Safety Stock Items', value: stats?.lowStockMedicines || 0, icon: '', tone: 'amber', change: 'Need reorder request' }
           ]}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -1138,16 +1148,16 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
       {activeSection === 'users' && (
         <SectionWorkspaceLayout
           title="User Management"
-          heroIcon="👥"
+          heroIcon=""
           systemType="PHARMACY"
           onAddNew={() => setModalType('ADD_PHARMACY_STAFF')}
           addNewLabel="+ Add Staff Member"
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'Dispensary Staff', value: users.length, icon: '👥', tone: 'blue', change: 'Branch team' },
-            { label: 'Active Operators', value: users.filter(u => u.isActive !== false).length, icon: '✅', tone: 'green', change: 'Authorised users' },
-            { label: 'Pharmacists', value: users.filter(u => u.role?.role_name?.includes('PHARMACIST')).length || 1, icon: '💊', tone: 'purple', change: 'Licensed dispensers' },
-            { label: 'POS Terminal Rights', value: 'Enabled', icon: '💳', tone: 'amber', change: 'Checkout access granted' }
+            { label: 'Dispensary Staff', value: users.length, icon: '', tone: 'blue', change: 'Branch team' },
+            { label: 'Active Operators', value: users.filter(u => u.isActive !== false).length, icon: '', tone: 'green', change: 'Authorised users' },
+            { label: 'Pharmacists', value: users.filter(u => u.role?.role_name?.includes('PHARMACIST')).length || 1, icon: '', tone: 'purple', change: 'Licensed dispensers' },
+            { label: 'POS Terminal Rights', value: 'Enabled', icon: '', tone: 'amber', change: 'Checkout access granted' }
           ]}
         >
           <DataTable
@@ -1169,14 +1179,14 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
       {activeSection === 'audit_logs' && (
         <SectionWorkspaceLayout
           title="Audit Logs"
-          heroIcon="📜"
+          heroIcon=""
           systemType="PHARMACY"
           onSelectSection={onSelectSection}
           stats={[
-            { label: 'POS Transaction Logs', value: sales.length, icon: '📜', tone: 'blue', change: 'Bill audit trails' },
-            { label: 'Total Revenue Audited', value: `₹${sales.reduce((acc, s) => acc + (Number(s.total_amount) || 0), 0).toLocaleString()}`, icon: '💰', tone: 'green', change: 'Reconciled cash & UPI' },
-            { label: 'Dispensary Integrity', value: '100% Intact', icon: '🛡️', tone: 'purple', change: 'Verified by branch admin' },
-            { label: 'Audit Security', value: 'Immutable', icon: '🔒', tone: 'amber', change: 'Digital register locked' }
+            { label: 'POS Transaction Logs', value: sales.length, icon: '', tone: 'blue', change: 'Bill audit trails' },
+            { label: 'Total Revenue Audited', value: `₹${sales.reduce((acc, s) => acc + (Number(s.total_amount) || 0), 0).toLocaleString()}`, icon: '', tone: 'green', change: 'Reconciled cash & UPI' },
+            { label: 'Dispensary Integrity', value: '100% Intact', icon: '', tone: 'purple', change: 'Verified by branch admin' },
+            { label: 'Audit Security', value: 'Immutable', icon: '', tone: 'amber', change: 'Digital register locked' }
           ]}
         >
           <DataTable
@@ -1306,7 +1316,7 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
                       const exp = new Date(b.expiry_date).toLocaleDateString();
                       return (
                         <option key={b._id} value={b.batch_number}>
-                          {b.batch_number} (Stock: {qty} units | Exp: {exp}) ✅ Active FEFO
+                          {b.batch_number} (Stock: {qty} units | Exp: {exp}) Active FEFO
                         </option>
                       );
                     })
@@ -1316,7 +1326,7 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
                 {/* Stock info badge when available */}
                 {selectedMedId && !hasNoStock && selectedBatch && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px', fontSize: '11.5px', color: '#15803d' }}>
-                    <span>🟢 <strong>Available Stock:</strong> {currentStock} units on shelf</span>
+                    <span><strong>Available Stock:</strong> {currentStock} units on shelf</span>
                     <span style={{ color: '#64748b' }}>· Dispensing automatically from oldest valid batch (FEFO)</span>
                   </div>
                 )}
@@ -1324,7 +1334,7 @@ export default function PharmacyAdminDashboard({ user, activeSection, showToast,
                 {/* Prominent warning when no stock is available */}
                 {hasNoStock && (
                   <div style={{ background: '#fff1f2', border: '1px solid #fecdd3', borderRadius: '8px', padding: '10px 12px', fontSize: '12px', color: '#be123c', marginTop: '8px' }}>
-                    <div style={{ fontWeight: 700, marginBottom: '2px' }}>⚠️ No stock or not available</div>
+                    <div style={{ fontWeight: 700, marginBottom: '2px' }}>No stock or not available</div>
                     <div>This medicine has 0 units in shelf stock or all batches have expired.</div>
                     <button
                       type="button"

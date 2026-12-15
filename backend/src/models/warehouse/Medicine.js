@@ -37,6 +37,11 @@ const medicineSchema = new mongoose.Schema(
       required: [true, 'Formulation is required (e.g., Tablet, Capsule, Syrup, Injection)'],
       trim: true
     },
+    unit_price: {
+      type: Number,
+      default: 30.00,
+      min: [0.01, 'Unit price must be greater than zero']
+    },
     isActive: {
       type: Boolean,
       default: true

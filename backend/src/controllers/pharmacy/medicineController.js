@@ -74,7 +74,7 @@ const getMedicineById = async (req, res, next) => {
  */
 const createMedicine = async (req, res, next) => {
   try {
-    const { medicine_id, name, manufacturer, category, dosage, formulation, reorder_level } = req.body;
+    const { medicine_id, name, manufacturer, category, dosage, formulation, reorder_level, unit_price } = req.body;
 
     if (!name || !manufacturer || !category || !dosage || !formulation) {
       throw ApiError.badRequest('name, manufacturer, category, dosage, and formulation are required.');
@@ -89,7 +89,8 @@ const createMedicine = async (req, res, next) => {
       category,
       dosage,
       formulation,
-      reorder_level: reorder_level || 20
+      reorder_level: reorder_level || 20,
+      unit_price: unit_price !== undefined && unit_price !== null && unit_price !== '' ? Number(unit_price) : 30
     });
 
     return ApiResponse.created(res, medicine, 'Medicine added to pharmacy catalog successfully');

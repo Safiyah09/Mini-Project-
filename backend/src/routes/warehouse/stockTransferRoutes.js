@@ -10,7 +10,7 @@ router.use(authenticateWarehouse);
 
 router.get('/', transferController.getAllTransfers);
 router.post('/', authorizeRoles('WAREHOUSE_ADMIN', 'INVENTORY_MANAGER', 'DISPATCH_OPERATOR'), transferController.createTransfer);
-router.put('/:id/dispatch', idempotencyMiddleware, authorizeRoles('WAREHOUSE_ADMIN', 'DISPATCH_OPERATOR'), transferController.dispatchTransfer);
-router.post('/:id/notify', authorizeRoles('WAREHOUSE_ADMIN', 'DISPATCH_OPERATOR'), transferController.notifyPharmacyDispatchHandler);
+router.put('/:id/dispatch', idempotencyMiddleware, authorizeRoles('WAREHOUSE_ADMIN', 'INVENTORY_MANAGER', 'DISPATCH_OPERATOR'), transferController.dispatchTransfer);
+router.post('/:id/notify', authorizeRoles('WAREHOUSE_ADMIN', 'INVENTORY_MANAGER', 'DISPATCH_OPERATOR'), transferController.notifyPharmacyDispatchHandler);
 
 module.exports = router;
