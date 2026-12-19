@@ -92,7 +92,7 @@ export default function Sidebar({ user, systemType, activeSection, onSelectSecti
     PHARMACY_STAFF: 'Pharmacy Staff & Dispenser'
   };
 
-  const userInitials = (user?.name || user?.username || 'AM')
+  const userInitials = (user?.name || user?.username || 'U')
     .split(' ')
     .map(p => p[0])
     .join('')
@@ -117,13 +117,17 @@ export default function Sidebar({ user, systemType, activeSection, onSelectSecti
       {/* Workspace Switcher */}
       <div className="workspace-switcher">
         <div className="workspace-avatar">
-          {systemType === 'WAREHOUSE' ? '' : ''}
+          {systemType === 'WAREHOUSE' ? 'WH' : 'PH'}
         </div>
         <div>
           <strong>{systemType === 'WAREHOUSE' ? 'Central Warehouse' : 'Branch Pharmacy'}</strong>
           <small>{roleDisplayNames[roleCategory]}</small>
         </div>
-        <span className="chevron">⌵</span>
+        <span className="chevron">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </span>
       </div>
 
       {/* Navigation List - Exact items & options preserved */}

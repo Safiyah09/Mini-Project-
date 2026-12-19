@@ -17,7 +17,7 @@ export default function MedflowLoginView({ onAuthSuccess, showToast }) {
 
     setLoading(true);
 
-    // Support both full email (e.g. alex.morgan@medflow.co) and username (alex.morgan)
+    // Support login with either email address or username
     const usernameCandidates = [cleanUser];
     if (cleanUser.includes('@')) {
       usernameCandidates.push(cleanUser.split('@')[0]);
@@ -88,10 +88,13 @@ export default function MedflowLoginView({ onAuthSuccess, showToast }) {
         <form onSubmit={handleSubmit} className="medflow-login-form" noValidate>
           {/* Header Branding */}
           <div className="login-header-branding" style={{ textAlign: 'center', marginBottom: '22px' }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', borderRadius: '12px', background: '#fee2e2', color: '#dc2626', marginBottom: '10px', fontSize: '24px' }}>
-             
+            <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', borderRadius: '12px', background: '#fee2e2', color: '#dc2626', marginBottom: '10px' }}>
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v8M8 12h8" />
+              </svg>
             </div>
-            <h2 style={{ fontSize: '1.35rem', fontWeight: 700, color: '#0f172a', margin: '0 0 6px 0' }}>Welcome to Medflow</h2>
+            <h2 style={{ fontSize: '1.35rem', fontWeight: 700, color: '#0f172a', margin: '0 0 6px 0' }}>Welcome to PharmaSync</h2>
             <p style={{ fontSize: '0.85rem', color: '#64748b', margin: 0 }}>Sign in with your organization credentials</p>
           </div>
 
@@ -104,7 +107,7 @@ export default function MedflowLoginView({ onAuthSuccess, showToast }) {
               id="medflow-email"
               type="text"
               className="login-form-input"
-              placeholder="Enter your username or email"
+              placeholder="Username or email"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               required
@@ -131,7 +134,7 @@ export default function MedflowLoginView({ onAuthSuccess, showToast }) {
               id="medflow-password"
               type={showPassword ? 'text' : 'password'}
               className="login-form-input"
-              placeholder="••••••••"
+              placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -149,98 +152,22 @@ export default function MedflowLoginView({ onAuthSuccess, showToast }) {
               <span className="btn-spinner" style={{ width: '18px', height: '18px', borderColor: '#ffffff', borderTopColor: 'transparent' }} />
             ) : (
               <>
-                Continue to workspace <span className="btn-arrow">→</span>
+                Continue to workspace{' '}
+                <svg className="btn-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
               </>
             )}
           </button>
-
-          {/* Quick 1-Click Demo Credentials Pill Bar */}
-          <div className="demo-credentials-bar" style={{ marginTop: '16px', padding: '10px 12px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-            <div style={{ color: '#475569', fontWeight: 600, fontSize: '11px', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span>Quick Credentials</span>
-              <span style={{ fontSize: '10px', color: '#94a3b8', textTransform: 'none' }}>Click to autofill</span>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px' }}>
-              <button
-                type="button"
-                className="demo-pill-btn"
-                onClick={() => {
-                  setIdentifier('admin');
-                  setPassword('Password@123');
-                }}
-                style={{ padding: '6px 8px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontSize: '11px', textAlign: 'left', display: 'flex', flexDirection: 'column', transition: 'all 0.15s ease' }}
-              >
-                <span style={{ fontWeight: 600, color: '#0f172a' }}>Warehouse Admin</span>
-                <span style={{ color: '#64748b', fontSize: '10px' }}>admin / Password@123</span>
-              </button>
-              <button
-                type="button"
-                className="demo-pill-btn"
-                onClick={() => {
-                  setIdentifier('whstaff');
-                  setPassword('Password@123');
-                }}
-                style={{ padding: '6px 8px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontSize: '11px', textAlign: 'left', display: 'flex', flexDirection: 'column', transition: 'all 0.15s ease' }}
-              >
-                <span style={{ fontWeight: 600, color: '#0f172a' }}>Warehouse Staff</span>
-                <span style={{ color: '#64748b', fontSize: '10px' }}>whstaff / Password@123</span>
-              </button>
-              <button
-                type="button"
-                className="demo-pill-btn"
-                onClick={() => {
-                  setIdentifier('pharmadmin');
-                  setPassword('Password@123');
-                }}
-                style={{ padding: '6px 8px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontSize: '11px', textAlign: 'left', display: 'flex', flexDirection: 'column', transition: 'all 0.15s ease' }}
-              >
-                <span style={{ fontWeight: 600, color: '#0f172a' }}>Pharmacy Admin</span>
-                <span style={{ color: '#64748b', fontSize: '10px' }}>pharmadmin / Password@123</span>
-              </button>
-              <button
-                type="button"
-                className="demo-pill-btn"
-                onClick={() => {
-                  setIdentifier('phstaff');
-                  setPassword('Password@123');
-                }}
-                style={{ padding: '6px 8px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer', fontSize: '11px', textAlign: 'left', display: 'flex', flexDirection: 'column', transition: 'all 0.15s ease' }}
-              >
-                <span style={{ fontWeight: 600, color: '#0f172a' }}>Pharmacy Staff</span>
-                <span style={{ color: '#64748b', fontSize: '10px' }}>phstaff / Password@123</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Help & Status Links */}
-          <div className="login-help-row">
-            <span>Need help?</span>{' '}
-            <button
-              type="button"
-              className="help-link-btn"
-              onClick={() => showToast('Help Desk: support@medflow.co | Call: 1800-MEDFLOW', 'info')}
-            >
-              Contact support
-            </button>{' '}
-            <span className="bullet-sep">·</span>{' '}
-            <button
-              type="button"
-              className="help-link-btn"
-              onClick={() => showToast('All Medflow services operational (100% SLA uptime).', 'success')}
-            >
-              System status
-            </button>
-          </div>
         </form>
       </div>
 
-      {/* Professional Bottom System Footer */}
       <footer className="medflow-page-footer">
         <div className="footer-copyright">
-          © {new Date().getFullYear()} Medflow Systems
+          &copy; {new Date().getFullYear()} PharmaSync
         </div>
         <div className="footer-compliance">
-          HIPAA-ready infrastructure <span className="compliance-dot">●</span>
+          Pharmaceutical Supply &amp; Inventory Network
         </div>
       </footer>
     </div>

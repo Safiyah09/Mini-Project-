@@ -57,7 +57,7 @@ export default function SectionWorkspaceLayout({
                   {s.change}
                 </div>
               </div>
-              <div className="stat-dots">•••</div>
+              <div className="stat-dots">...</div>
             </div>
           ))}
         </div>
@@ -81,7 +81,7 @@ export default function SectionWorkspaceLayout({
               }
             }}
           >
-            Open workspace <span>→</span>
+            Open workspace <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
           </button>
         </div>
 

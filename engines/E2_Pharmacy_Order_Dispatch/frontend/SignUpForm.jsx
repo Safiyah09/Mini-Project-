@@ -227,7 +227,7 @@ export default function SignUpForm({ onAuthSuccess, showToast }) {
             </span>
             <input
               type="text"
-              placeholder="Pharmacy Branch ID (e.g. pharmacy)"
+              placeholder="Pharmacy Branch ID"
               value={pharmacyId}
               onChange={(e) => setPharmacyId(e.target.value)}
             />

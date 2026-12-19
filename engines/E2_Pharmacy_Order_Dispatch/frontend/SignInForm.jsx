@@ -88,7 +88,7 @@ export default function SignInForm({ onAuthSuccess, showToast }) {
             </span>
             <input
               type="text"
-              placeholder="Pharmacy ID (e.g. pharmacy)"
+              placeholder="Pharmacy ID"
               value={pharmacyId}
               onChange={(e) => setPharmacyId(e.target.value)}
             />
@@ -104,7 +104,7 @@ export default function SignInForm({ onAuthSuccess, showToast }) {
           </span>
           <input
             type="text"
-            placeholder="Username or User ID"
+            placeholder="Username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             required
@@ -147,14 +147,6 @@ export default function SignInForm({ onAuthSuccess, showToast }) {
             </svg>
           </button>
         </div>
-
-        <button
-          type="button"
-          className="forgot-link"
-          onClick={() => showToast('Password recovery: Please contact your System Administrator.', 'info')}
-        >
-          Forgot your password?
-        </button>
 
         <button type="submit" className="btn btn-primary" disabled={loading}>
           {loading ? <span className="btn-spinner"></span> : <span>SIGN IN</span>}

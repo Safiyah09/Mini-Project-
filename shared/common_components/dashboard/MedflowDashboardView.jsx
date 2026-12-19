@@ -14,26 +14,34 @@ export default function MedflowDashboardView({
     day: 'numeric',
     year: 'numeric'
   });
-  const userName = user?.name || user?.username || 'Alex';
+  const userName = user?.name || user?.username || 'User';
   const locationText = systemType === 'WAREHOUSE' ? 'central warehouse' : 'branch pharmacy';
 
   return (
     <div className="medflow-dashboard-wrapper">
-      {/* 1. Header Matching Image 2 (NO Add Medicine button!) */}
       <div className="page-heading">
         <div>
           <div className="breadcrumb">
             Overview <span>/</span> Dashboard
           </div>
           <h1>
-            Good morning, {userName} <span className="wave">✦</span>
+            Good morning, {userName}
           </h1>
           <p>Here's what's happening across {locationText} today.</p>
         </div>
         <div className="heading-actions">
           <div style={{ position: 'relative' }}>
             <button className="outline-button" onClick={() => setShowDateMenu(prev => !prev)}>
-              <span></span> {dateRange === 'today' ? currentDate : dateRange === 'week' ? 'This Week' : dateRange === 'month' ? 'This Month' : currentDate} <span>⌵</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              {dateRange === 'today' ? currentDate : dateRange === 'week' ? 'This Week' : dateRange === 'month' ? 'This Month' : currentDate}
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
             </button>
             {showDateMenu && (
               <div style={{ position: 'absolute', top: '42px', right: 0, background: '#fff', border: '1px solid #e8edf2', borderRadius: '8px', boxShadow: '0 10px 25px rgba(0,0,0,0.1)', padding: '8px', minWidth: '160px', zIndex: 100, display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -57,7 +65,7 @@ export default function MedflowDashboardView({
         </div>
       </div>
 
-      {/* 2. 4 Stat Cards in a row Matching Image 2 */}
+      {/* 2. 4 Stat Cards in a row */}
       <div className="stat-grid" style={{ marginBottom: '16px' }}>
         <div className="stat-card">
           <div className="stat-icon blue"></div>
@@ -68,14 +76,14 @@ export default function MedflowDashboardView({
             </div>
             <div className="stat-change">+8.2% vs last month</div>
           </div>
-          <div className="stat-dots">•••</div>
+          <div className="stat-dots">...</div>
         </div>
 
         <div className="stat-card">
           <div className="stat-icon purple"></div>
           <div className="stat-copy">
             <div className="stat-label">
-              {systemType === 'WAREHOUSE' ? 'Pending dispatches' : 'Today’s sales'}
+              {systemType === 'WAREHOUSE' ? 'Pending dispatches' : "Today's sales"}
             </div>
             <div className="stat-value">
               {stats?.pendingRequests ?? stats?.todaySales ?? 18}
@@ -84,7 +92,7 @@ export default function MedflowDashboardView({
               {systemType === 'WAREHOUSE' ? '6 due today' : '+12.4% vs yesterday'}
             </div>
           </div>
-          <div className="stat-dots">•••</div>
+          <div className="stat-dots">...</div>
         </div>
 
         <div className="stat-card">
@@ -98,7 +106,7 @@ export default function MedflowDashboardView({
               8 need attention
             </div>
           </div>
-          <div className="stat-dots">•••</div>
+          <div className="stat-dots">...</div>
         </div>
 
         <div className="stat-card">
@@ -112,11 +120,11 @@ export default function MedflowDashboardView({
               Within 90 days
             </div>
           </div>
-          <div className="stat-dots">•••</div>
+          <div className="stat-dots">...</div>
         </div>
       </div>
 
-      {/* 3. 2-Column Visual Grid Matching Image 2 */}
+      {/* 3. 2-Column Visual Grid */}
       <div className="dashboard-grid" style={{ marginBottom: '20px' }}>
         {/* Left Card: Inventory Overview with SVG Wave Line Chart */}
         <section className="content-card inventory-card">
@@ -126,7 +134,7 @@ export default function MedflowDashboardView({
               <p>Monitor your medicine stock levels and status.</p>
             </div>
             <button className="text-button" onClick={() => onSelectSection && onSelectSection('inventory')}>
-              View all <span>→</span>
+              View all <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
             </button>
           </div>
 
@@ -190,7 +198,9 @@ export default function MedflowDashboardView({
               onClick={() => onSelectSection && onSelectSection('alerts')}
               title="View Alerts"
             >
-             
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
             </button>
           </div>
 
@@ -205,7 +215,7 @@ export default function MedflowDashboardView({
                 <strong>{stats?.lowStockMedicines ?? 8} low-stock medicines</strong>
                 <small>Below safety reorder level</small>
               </div>
-              <span className="alert-arrow">›</span>
+              <span className="alert-arrow">&rsaquo;</span>
             </div>
 
             <div
@@ -218,7 +228,7 @@ export default function MedflowDashboardView({
                 <strong>{stats?.nearExpiryBatches ?? 12} batches near expiry</strong>
                 <small>Expiring within 90 days (FEFO)</small>
               </div>
-              <span className="alert-arrow">›</span>
+              <span className="alert-arrow">&rsaquo;</span>
             </div>
 
             <div
@@ -231,12 +241,12 @@ export default function MedflowDashboardView({
                 <strong>{stats?.pendingRequests ?? 6} pending orders</strong>
                 <small>Awaiting dispatch &amp; allocation</small>
               </div>
-              <span className="alert-arrow">›</span>
+              <span className="alert-arrow">&rsaquo;</span>
             </div>
           </div>
 
           <button className="view-alerts" onClick={() => onSelectSection && onSelectSection('alerts')}>
-            View all alerts <span>→</span>
+            View all alerts <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
           </button>
         </section>
       </div>

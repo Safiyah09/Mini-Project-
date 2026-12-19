@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 export default function TopNavbar({ user, systemType, activeSectionTitle, alertCount = 0, onNavigateAlerts, onLogout }) {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const contextLabel = systemType === 'WAREHOUSE' ? 'Warehouse operations' : 'Pharmacy operations';
-  const userInitials = (user?.name || user?.username || 'AM')
+  const userInitials = (user?.name || user?.username || 'U')
     .split(' ')
     .map(p => p[0])
     .join('')
@@ -23,8 +23,8 @@ export default function TopNavbar({ user, systemType, activeSectionTitle, alertC
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
-          <input placeholder="Search anything..." />
-          <kbd>⌘ K</kbd>
+          <input placeholder="Search..." />
+          <kbd>Ctrl K</kbd>
         </div>
 
         <button className="topbar-icon" onClick={onNavigateAlerts} title="System Alerts">
@@ -41,7 +41,11 @@ export default function TopNavbar({ user, systemType, activeSectionTitle, alertC
             title={`${user?.name || 'User'} (${user?.role?.role_name || user?.role || ''})`}
           >
             <span className="user-avatar">{userInitials}</span>
-            <span className="chevron">⌵</span>
+            <span className="chevron">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </span>
           </button>
 
           {showProfileMenu && (

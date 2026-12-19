@@ -264,10 +264,16 @@ export default function DataTable({
                   border: 'none',
                   color: '#94a3b8',
                   cursor: 'pointer',
-                  fontSize: '14px'
+                  fontSize: '14px',
+                  display: 'inline-flex',
+                  alignItems: 'center'
                 }}
+                aria-label="Clear search"
               >
-                ✕
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
             )}
           </div>
@@ -314,9 +320,12 @@ export default function DataTable({
                 className="action-icon-btn"
                 onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
                 title={`Order: ${sortOrder === 'asc' ? 'Ascending (click for Descending)' : 'Descending (click for Ascending)'}`}
-                style={{ padding: '6px 10px', fontSize: '12px', background: '#f8fafc' }}
+                style={{ padding: '6px 10px', fontSize: '12px', background: '#f8fafc', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
               >
-                {sortOrder === 'asc' ? '▲ Asc' : '▼ Desc'}
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  {sortOrder === 'asc' ? <polyline points="18 15 12 9 6 15" /> : <polyline points="6 9 12 15 18 9" />}
+                </svg>
+                {sortOrder === 'asc' ? 'Asc' : 'Desc'}
               </button>
             )}
 
@@ -412,8 +421,17 @@ export default function DataTable({
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                         <span>{col.header}</span>
                         {isSortable && (
-                          <span style={{ fontSize: '10px', color: isSorted ? '#0f172a' : '#cbd5e1' }}>
-                            {isSorted ? (sortOrder === 'asc' ? '▲' : '▼') : '↕'}
+                          <span style={{ fontSize: '10px', color: isSorted ? '#0f172a' : '#cbd5e1', display: 'inline-flex', alignItems: 'center' }}>
+                            {isSorted ? (
+                              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                {sortOrder === 'asc' ? <polyline points="18 15 12 9 6 15" /> : <polyline points="6 9 12 15 18 9" />}
+                              </svg>
+                            ) : (
+                              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2">
+                                <polyline points="7 15 12 20 17 15" />
+                                <polyline points="7 9 12 4 17 9" />
+                              </svg>
+                            )}
                           </span>
                         )}
                       </div>

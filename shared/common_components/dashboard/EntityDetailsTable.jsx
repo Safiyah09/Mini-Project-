@@ -360,7 +360,7 @@ export default function EntityDetailsTable({ data, title = 'Record Information' 
             textDecoration: 'underline'
           }}
         >
-          {showTechnicalDetails ? '▲ Hide System Technical Keys' : '▼ View System Technical Keys (Audit/IDs)'}
+          {showTechnicalDetails ? 'Hide System Technical Keys' : 'View System Technical Keys (Audit/IDs)'}
         </button>
       </div>
 

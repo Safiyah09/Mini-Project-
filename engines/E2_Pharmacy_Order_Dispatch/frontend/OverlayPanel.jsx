@@ -14,7 +14,7 @@ export default function OverlayPanel({ isRightPanelActive, onToggleSignIn, onTog
                 <path d="M12 8v8M8 12h8"/>
               </svg>
             </div>
-            <span className="brand-name">Diprella <span>Pharma</span></span>
+            <span className="brand-name">Pharma<span>Sync</span></span>
           </div>
 
           {/* Watermark Diamond Shapes */}
@@ -26,7 +26,7 @@ export default function OverlayPanel({ isRightPanelActive, onToggleSignIn, onTog
           <div className="overlay-content">
             <h1 className="overlay-heading">Welcome Back!</h1>
             <p className="overlay-desc">
-              To keep connected with us please login with your personal info
+              Sign in to access inventory, batch tracking, and branch dispatches.
             </p>
             <button className="btn btn-ghost" onClick={onToggleSignIn}>
               SIGN IN
@@ -50,7 +50,7 @@ export default function OverlayPanel({ isRightPanelActive, onToggleSignIn, onTog
                 <path d="M12 8v8M8 12h8"/>
               </svg>
             </div>
-            <span className="brand-name">Diprella <span>Pharma</span></span>
+            <span className="brand-name">Pharma<span>Sync</span></span>
           </div>
 
           <div className="geo-shape diamond-1" aria-hidden="true"></div>
