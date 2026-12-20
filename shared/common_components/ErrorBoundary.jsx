@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from './Icon';
 
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -49,7 +50,9 @@ export default class ErrorBoundary extends React.Component {
             border: '1px solid #334155',
             textAlign: 'center'
           }}>
-            <div style={{ fontSize: '3rem', marginBottom: '16px' }}></div>
+            <div style={{ marginBottom: '16px', color: '#f59e0b', display: 'flex', justifyContent: 'center' }}>
+              <Icon name="alert-triangle" size={44} />
+            </div>
             <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '8px', color: '#f8fafc' }}>
               Dashboard Encountered an Issue
             </h2>

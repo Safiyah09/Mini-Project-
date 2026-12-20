@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon, { resolveIconName } from '../Icon';
 
 export default function SectionWorkspaceLayout({
   title,
@@ -38,7 +39,7 @@ export default function SectionWorkspaceLayout({
           {stats.map((s, idx) => (
             <div className="stat-card" key={idx}>
               <div className={`stat-icon ${s.tone || 'blue'}`}>
-                {s.icon || ''}
+                <Icon name={resolveIconName(s.icon, s.label, s.tone)} size={18} />
               </div>
               <div className="stat-copy">
                 <div className="stat-label">{s.label}</div>
@@ -66,7 +67,9 @@ export default function SectionWorkspaceLayout({
       {/* 3. Hero Workspace Card + Quick Actions Matching Image 1 */}
       <div className="generic-layout" style={{ marginBottom: '20px' }}>
         <div className="content-card generic-hero">
-          <div className="generic-icon">{heroIcon}</div>
+          <div className="generic-icon">
+            <Icon name={resolveIconName(heroIcon, title)} size={24} />
+          </div>
           <h2>{title} workspace</h2>
           <p>
             This operational module is ready for your team. Use the controls above
@@ -89,10 +92,10 @@ export default function SectionWorkspaceLayout({
           <h2>Quick actions</h2>
           
           <button onClick={() => window.print()}>
-            <span></span> Export report
+            <span style={{ display: 'inline-flex', alignItems: 'center' }}><Icon name="file-text" size={15} /></span> Export report
           </button>
           <button onClick={() => onSelectSection && onSelectSection('alerts')}>
-            <span></span> Configure alerts
+            <span style={{ display: 'inline-flex', alignItems: 'center' }}><Icon name="bell" size={15} /></span> Configure alerts
           </button>
         </div>
       </div>

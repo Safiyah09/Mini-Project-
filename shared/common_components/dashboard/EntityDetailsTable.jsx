@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Icon from '../Icon';
 
 /**
  * Human-readable label dictionary
@@ -228,7 +229,7 @@ export default function EntityDetailsTable({ data, title = 'Record Information' 
       {/* 1. Main Attributes Table */}
       <div style={{ background: '#ffffff', borderRadius: '8px', border: '1px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
         <div style={{ background: '#f8fafc', padding: '10px 16px', borderBottom: '1px solid #e2e8f0', fontWeight: 700, fontSize: '13px', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span></span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', color: '#475569' }}><Icon name="clipboard" size={16} /></span>
           <span>{title} Summary</span>
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
@@ -262,7 +263,7 @@ export default function EntityDetailsTable({ data, title = 'Record Information' 
         return (
           <div key={objKey} style={{ background: '#ffffff', borderRadius: '8px', border: '1px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
             <div style={{ background: '#f8fafc', padding: '10px 16px', borderBottom: '1px solid #e2e8f0', fontWeight: 700, fontSize: '13px', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span></span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', color: '#475569' }}><Icon name="building" size={16} /></span>
               <span>Associated {formatLabel(objKey)}</span>
             </div>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px' }}>
@@ -299,7 +300,7 @@ export default function EntityDetailsTable({ data, title = 'Record Information' 
         return (
           <div key={arrKey} style={{ background: '#ffffff', borderRadius: '8px', border: '1px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
             <div style={{ background: '#f8fafc', padding: '10px 16px', borderBottom: '1px solid #e2e8f0', fontWeight: 700, fontSize: '13px', color: '#1e293b', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span></span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', color: '#475569' }}><Icon name="box" size={16} /></span>
               <span>{formatLabel(arrKey)} ({arr.length})</span>
             </div>
             <div style={{ overflowX: 'auto' }}>

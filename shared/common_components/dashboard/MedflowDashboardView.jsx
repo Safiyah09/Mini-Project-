@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from '../Icon';
 
 export default function MedflowDashboardView({
   user,
@@ -68,7 +69,7 @@ export default function MedflowDashboardView({
       {/* 2. 4 Stat Cards in a row */}
       <div className="stat-grid" style={{ marginBottom: '16px' }}>
         <div className="stat-card">
-          <div className="stat-icon blue"></div>
+          <div className="stat-icon blue"><Icon name="box" size={18} /></div>
           <div className="stat-copy">
             <div className="stat-label">Total stock units</div>
             <div className="stat-value">
@@ -80,7 +81,7 @@ export default function MedflowDashboardView({
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon purple"></div>
+          <div className="stat-icon purple"><Icon name={systemType === 'WAREHOUSE' ? 'truck' : 'card'} size={18} /></div>
           <div className="stat-copy">
             <div className="stat-label">
               {systemType === 'WAREHOUSE' ? 'Pending dispatches' : "Today's sales"}
@@ -96,7 +97,7 @@ export default function MedflowDashboardView({
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon red"></div>
+          <div className="stat-icon red"><Icon name="alert-triangle" size={18} /></div>
           <div className="stat-copy">
             <div className="stat-label">Low-stock items</div>
             <div className="stat-value" style={{ color: '#dc2626' }}>
@@ -110,7 +111,7 @@ export default function MedflowDashboardView({
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon amber"></div>
+          <div className="stat-icon amber"><Icon name="clock" size={18} /></div>
           <div className="stat-copy">
             <div className="stat-label">Near expiry</div>
             <div className="stat-value" style={{ color: '#d97706' }}>
@@ -210,7 +211,7 @@ export default function MedflowDashboardView({
               onClick={() => onSelectSection && onSelectSection('alerts')}
               style={{ cursor: 'pointer' }}
             >
-              <span className="alert-symbol red-bg"></span>
+              <span className="alert-symbol red-bg"><Icon name="alert-triangle" size={16} /></span>
               <div>
                 <strong>{stats?.lowStockMedicines ?? 8} low-stock medicines</strong>
                 <small>Below safety reorder level</small>
@@ -223,7 +224,7 @@ export default function MedflowDashboardView({
               onClick={() => onSelectSection && onSelectSection('batches')}
               style={{ cursor: 'pointer' }}
             >
-              <span className="alert-symbol amber-bg"></span>
+              <span className="alert-symbol amber-bg"><Icon name="clock" size={16} /></span>
               <div>
                 <strong>{stats?.nearExpiryBatches ?? 12} batches near expiry</strong>
                 <small>Expiring within 90 days (FEFO)</small>
@@ -236,7 +237,7 @@ export default function MedflowDashboardView({
               onClick={() => onSelectSection && onSelectSection('supply_requests')}
               style={{ cursor: 'pointer' }}
             >
-              <span className="alert-symbol blue-bg"></span>
+              <span className="alert-symbol blue-bg"><Icon name="inbox" size={16} /></span>
               <div>
                 <strong>{stats?.pendingRequests ?? 6} pending orders</strong>
                 <small>Awaiting dispatch &amp; allocation</small>

@@ -1,67 +1,68 @@
 import React from 'react';
+import Icon from '../Icon';
 
 // Navigation configurations for all 4 roles (PRESERVED 100%)
 const NAVIGATION_CONFIG = {
   WAREHOUSE_ADMIN: [
-    { id: 'dashboard', label: '1. Dashboard', icon: '' },
-    { id: 'medicines', label: '2. Medicine Management', icon: '' },
-    { id: 'batches', label: '3. Batch Management', icon: '' },
-    { id: 'inventory', label: '4. Warehouse Inventory', icon: '' },
-    { id: 'locations', label: '5. Storage Locations', icon: '' },
-    { id: 'suppliers', label: '6. Supplier Management', icon: '' },
-    { id: 'procurement', label: '7. Procurement (PO & GR)', icon: '' },
-    { id: 'pharmacies', label: '8. Pharmacy Management', icon: '' },
-    { id: 'supply_requests', label: '9. Supply Requests', icon: '' },
-    { id: 'transfers', label: '10. Stock Dispatch Desk', icon: '' },
-    { id: 'returns', label: '11. Returns Management', icon: '' },
-    { id: 'ledger', label: '12. Transaction Ledger', icon: '' },
-    { id: 'alerts', label: '13. Alerts & Expiry', icon: '' },
-    { id: 'reports', label: '14. Reports & Analytics', icon: '' },
-    { id: 'users', label: '15. User Management', icon: '' },
-    { id: 'audit_logs', label: '16. Audit Logs', icon: '' }
+    { id: 'dashboard', label: '1. Dashboard', icon: 'dashboard' },
+    { id: 'medicines', label: '2. Medicine Management', icon: 'pill' },
+    { id: 'batches', label: '3. Batch Management', icon: 'tag' },
+    { id: 'inventory', label: '4. Warehouse Inventory', icon: 'box' },
+    { id: 'locations', label: '5. Storage Locations', icon: 'building' },
+    { id: 'suppliers', label: '6. Supplier Management', icon: 'briefcase' },
+    { id: 'procurement', label: '7. Procurement (PO & GR)', icon: 'cart' },
+    { id: 'pharmacies', label: '8. Pharmacy Management', icon: 'hospital' },
+    { id: 'supply_requests', label: '9. Supply Requests', icon: 'inbox' },
+    { id: 'transfers', label: '10. Stock Dispatch Desk', icon: 'truck' },
+    { id: 'returns', label: '11. Returns Management', icon: 'refresh' },
+    { id: 'ledger', label: '12. Transaction Ledger', icon: 'file-text' },
+    { id: 'alerts', label: '13. Alerts & Expiry', icon: 'bell' },
+    { id: 'reports', label: '14. Reports & Analytics', icon: 'chart' },
+    { id: 'users', label: '15. User Management', icon: 'users' },
+    { id: 'audit_logs', label: '16. Audit Logs', icon: 'shield' }
   ],
   WAREHOUSE_STAFF: [
-    { id: 'dashboard', label: '1. Dashboard', icon: '' },
-    { id: 'medicines', label: '2. Medicine Management', icon: '' },
-    { id: 'batches', label: '3. Batch Management', icon: '' },
-    { id: 'inventory', label: '4. Warehouse Inventory', icon: '' },
-    { id: 'goods_receipt', label: '5. Goods Receipt', icon: '' },
-    { id: 'order_processing', label: '6. Order Processing', icon: '' },
-    { id: 'batch_allocation', label: '7. Batch Allocation (FEFO)', icon: '' },
-    { id: 'stock_dispatch', label: '8. Stock Transfers', icon: '' },
-    { id: 'adjustments', label: '9. Stock Adjustments', icon: '' },
-    { id: 'returns', label: '10. Returns Processing', icon: '' },
-    { id: 'transactions', label: '11. Transaction History', icon: '' },
-    { id: 'alerts', label: '12. Alerts', icon: '' },
-    { id: 'profile', label: '13. My Profile', icon: '' }
+    { id: 'dashboard', label: '1. Dashboard', icon: 'dashboard' },
+    { id: 'medicines', label: '2. Medicine Management', icon: 'pill' },
+    { id: 'batches', label: '3. Batch Management', icon: 'tag' },
+    { id: 'inventory', label: '4. Warehouse Inventory', icon: 'box' },
+    { id: 'goods_receipt', label: '5. Goods Receipt', icon: 'inbox' },
+    { id: 'order_processing', label: '6. Order Processing', icon: 'clipboard' },
+    { id: 'batch_allocation', label: '7. Batch Allocation (FEFO)', icon: 'sliders' },
+    { id: 'stock_dispatch', label: '8. Stock Transfers', icon: 'truck' },
+    { id: 'adjustments', label: '9. Stock Adjustments', icon: 'scale' },
+    { id: 'returns', label: '10. Returns Processing', icon: 'refresh' },
+    { id: 'transactions', label: '11. Transaction History', icon: 'file-text' },
+    { id: 'alerts', label: '12. Alerts', icon: 'bell' },
+    { id: 'profile', label: '13. My Profile', icon: 'user' }
   ],
   PHARMACY_ADMIN: [
-    { id: 'dashboard', label: '1. Dashboard', icon: '' },
-    { id: 'medicines', label: '2. Medicine Management', icon: '' },
-    { id: 'batches', label: '3. Batch Management', icon: '' },
-    { id: 'inventory', label: '4. Pharmacy Inventory', icon: '' },
-    { id: 'sales', label: '5. Sales Management (POS)', icon: '' },
-    { id: 'returns', label: '6. Sales Returns', icon: '' },
-    { id: 'customers', label: '7. Customer Management', icon: '' },
-    { id: 'warehouse_connection', label: '8. Warehouse Connection', icon: '' },
-    { id: 'receipts', label: '9. Stock Receipts', icon: '' },
-    { id: 'adjustments', label: '10. Stock Adjustments', icon: '' },
-    { id: 'alerts', label: '11. Alerts & Reorders', icon: '' },
-    { id: 'reports', label: '12. Reports & Analytics', icon: '' },
-    { id: 'users', label: '13. User Management', icon: '' },
-    { id: 'audit_logs', label: '14. Audit Logs', icon: '' }
+    { id: 'dashboard', label: '1. Dashboard', icon: 'dashboard' },
+    { id: 'medicines', label: '2. Medicine Management', icon: 'pill' },
+    { id: 'batches', label: '3. Batch Management', icon: 'tag' },
+    { id: 'inventory', label: '4. Pharmacy Inventory', icon: 'box' },
+    { id: 'sales', label: '5. Sales Management (POS)', icon: 'card' },
+    { id: 'returns', label: '6. Sales Returns', icon: 'refresh' },
+    { id: 'customers', label: '7. Customer Management', icon: 'users' },
+    { id: 'warehouse_connection', label: '8. Warehouse Connection', icon: 'link' },
+    { id: 'receipts', label: '9. Stock Receipts', icon: 'inbox' },
+    { id: 'adjustments', label: '10. Stock Adjustments', icon: 'scale' },
+    { id: 'alerts', label: '11. Alerts & Reorders', icon: 'bell' },
+    { id: 'reports', label: '12. Reports & Analytics', icon: 'chart' },
+    { id: 'users', label: '13. User Management', icon: 'users' },
+    { id: 'audit_logs', label: '14. Audit Logs', icon: 'shield' }
   ],
   PHARMACY_STAFF: [
-    { id: 'dashboard', label: '1. Dashboard', icon: '' },
-    { id: 'medicine_search', label: '2. Medicine Search', icon: '' },
-    { id: 'inventory', label: '3. Pharmacy Inventory', icon: '' },
-    { id: 'batches', label: '4. Batch Management', icon: '' },
-    { id: 'sales', label: '5. Sales Management (POS)', icon: '' },
-    { id: 'returns', label: '6. Sales Returns', icon: '' },
-    { id: 'supply_requests', label: '7. Supply Requests', icon: '' },
-    { id: 'receipts', label: '8. Stock Receipts', icon: '' },
-    { id: 'alerts', label: '9. Alerts & Expiry', icon: '' },
-    { id: 'profile', label: '10. My Profile', icon: '' }
+    { id: 'dashboard', label: '1. Dashboard', icon: 'dashboard' },
+    { id: 'medicine_search', label: '2. Medicine Search', icon: 'search' },
+    { id: 'inventory', label: '3. Pharmacy Inventory', icon: 'box' },
+    { id: 'batches', label: '4. Batch Management', icon: 'tag' },
+    { id: 'sales', label: '5. Sales Management (POS)', icon: 'card' },
+    { id: 'returns', label: '6. Sales Returns', icon: 'refresh' },
+    { id: 'supply_requests', label: '7. Supply Requests', icon: 'inbox' },
+    { id: 'receipts', label: '8. Stock Receipts', icon: 'clipboard' },
+    { id: 'alerts', label: '9. Alerts & Expiry', icon: 'bell' },
+    { id: 'profile', label: '10. My Profile', icon: 'user' }
   ]
 };
 
@@ -141,7 +142,9 @@ export default function Sidebar({ user, systemType, activeSection, onSelectSecti
               className={`nav-item ${isActive ? 'active' : ''}`}
               onClick={() => onSelectSection(item.id)}
             >
-              <span className="nav-icon" style={{ fontSize: '15px' }}>{item.icon}</span>
+              <span className="nav-icon" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={item.icon} size={16} />
+              </span>
               <span style={{ flex: 1, textAlign: 'left' }}>{item.label}</span>
               {item.id === 'dashboard' && <span className="nav-pulse" />}
               {item.id === 'alerts' && alertCount > 0 && (
