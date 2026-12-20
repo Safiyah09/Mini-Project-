@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # Pharmaceutical Management System
 
 College Mini-Project: **Pharmaceutical Management System** multi-database backend built with **Node.js**, **Express**, and **MongoDB Atlas** (using **Mongoose 8**).
